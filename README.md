@@ -98,7 +98,8 @@ binary on loopback with `--dev` and set `OLYMPUS_TEST_URL` to its URL.
 
 The multi-tenant pilot opens a user’s sole organization automatically. A user
 with multiple organizations can switch between them from the dashboard. Both
-direct and group grants count. Users without a grant see an empty state.
+direct and group grants count. A new user can sign up with Hercules before
+they belong to any organization.
 
 For a hosted pilot, commit the generated directory at `react-spa-olympus/`
 on a dedicated template branch. Select that branch and a compatible Olympus

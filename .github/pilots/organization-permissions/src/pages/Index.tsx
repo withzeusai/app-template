@@ -245,6 +245,35 @@ function SignedIn() {
   );
 }
 
+function SignUpButton() {
+  const { signinRedirect } = useAuth();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
+  async function signUp() {
+    setPending(true);
+    setError(false);
+    const { pathname, search, hash } = window.location;
+    try {
+      await signinRedirect({
+        prompt: "create",
+        state: { returnTo: pathname + search + hash },
+      });
+    } catch {
+      setError(true);
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <>
+      <Button variant="outline" disabled={pending} onClick={signUp}>
+        Sign up
+      </Button>
+      {error && <p role="alert">Could not open sign-up. Try again.</p>}
+    </>
+  );
+}
+
 export default function Index() {
   const { isAuthenticated, isLoading } = useOlympusAuth();
   const { user } = useAuth();
@@ -252,6 +281,7 @@ export default function Index() {
     <main className="mx-auto max-w-2xl space-y-4 p-8">
       <h1 className="text-3xl font-semibold">Organization access</h1>
       <SignInButton />
+      {!isLoading && !isAuthenticated && !user && <SignUpButton />}
       {isLoading ? (
         <p role="status">Checking account…</p>
       ) : (

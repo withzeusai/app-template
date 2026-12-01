@@ -29,6 +29,7 @@ const cedar = { _id: "cedar", name: "Cedar" };
 type Page = { items: (typeof atlas)[]; cursor: string | null };
 const pages = new Map<string | null, Page>();
 const loadingScopes = new Set<string>();
+const signinRedirect = vi.fn();
 const auth = { isLoading: false, isAuthenticated: true };
 const profile = { iss: "issuer", sub: "sam" };
 const directory = {
@@ -42,6 +43,7 @@ const directory = {
 
 beforeEach(() => {
   client.setOrganization(null);
+  signinRedirect.mockReset();
   auth.isLoading = false;
   auth.isAuthenticated = true;
   profile.iss = "issuer";
@@ -57,7 +59,10 @@ beforeEach(() => {
 
 vi.mock("@/components/ui/signin", () => ({ SignInButton: () => null }));
 vi.mock("@usehercules/auth/react", () => ({
-  useAuth: () => ({ user: auth.isAuthenticated ? { profile } : null }),
+  useAuth: () => ({
+    user: auth.isAuthenticated ? { profile } : null,
+    signinRedirect,
+  }),
 }));
 vi.mock("@usehercules/olympus/react", () => ({
   useOlympus: () => client,
@@ -346,3 +351,20 @@ it.each(["iss", "sub"] as const)(
     expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
   },
 );
+
+it("opens hosted sign-up with a return path and hides it after sign-in", async () => {
+  const user = userEvent.setup();
+  auth.isAuthenticated = false;
+  const { rerender } = render(<Index />);
+  await user.click(screen.getByRole("button", { name: "Sign up" }));
+  expect(signinRedirect).toHaveBeenCalledWith({
+    prompt: "create",
+    state: { returnTo: "/" },
+  });
+
+  auth.isAuthenticated = true;
+  rerender(<Index />);
+  expect(
+    screen.queryByRole("button", { name: "Sign up" }),
+  ).not.toBeInTheDocument();
+});
