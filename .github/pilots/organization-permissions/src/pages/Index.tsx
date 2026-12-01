@@ -1,6 +1,7 @@
 import {
   Component,
   useEffect,
+  useLayoutEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -11,8 +12,13 @@ import {
   useOlympusAuth,
   useQuery,
 } from "@usehercules/olympus/react";
+import { useAuth } from "@usehercules/auth/react";
 import { api } from "@/backend/.olympus/api";
 import { Button } from "@/components/ui/button";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { SignInButton } from "@/components/ui/signin";
 
 class DirectoryError extends Component<
@@ -32,34 +38,35 @@ class DirectoryError extends Component<
 
 type Selection = { _id: string; name: string };
 
-function OrganizationPicker({ select }: { select: (org: Selection) => void }) {
-  const [cursor, setCursor] = useState<string | null>(null);
-  const page = useQuery(api.directory.organizations, { cursor, limit: 20 });
-  if (!page) return <p role="status">Loading organizations…</p>;
+// Directory cursors are bound to the account and selected organization. Keep
+// earlier pages subscribed so a changed grant can replace the rest of the chain.
+function OrganizationPages({
+  cursor,
+  previous,
+  organization,
+}: {
+  cursor: string | null;
+  previous: Selection[];
+  organization: string | null;
+}) {
+  const page = useQuery(api.directory.organizations, { cursor, limit: 64 });
+  const options = page ? previous.concat(page.items) : previous;
+  if (page?.cursor) {
+    return (
+      <OrganizationPages
+        key={page.cursor}
+        cursor={page.cursor}
+        previous={options}
+        organization={organization}
+      />
+    );
+  }
   return (
-    <>
-      <h2>Choose an organization</h2>
-      {page.items.length === 0 && <p>No organizations on this page.</p>}
-      <ul>
-        {page.items.map((org) => (
-          <li key={org._id}>
-            <Button variant="link" onClick={() => select(org)}>
-              {org.name}
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {cursor !== null && (
-        <Button variant="outline" onClick={() => setCursor(null)}>
-          First page
-        </Button>
-      )}
-      {page.cursor !== null && (
-        <Button variant="outline" onClick={() => setCursor(page.cursor)}>
-          Next page
-        </Button>
-      )}
-    </>
+    <OrganizationMenu
+      organization={organization}
+      options={options}
+      complete={!!page}
+    />
   );
 }
 
@@ -147,46 +154,80 @@ function OrganizationAccess({ org }: { org: string }) {
   );
 }
 
+function OrganizationMenu({
+  organization,
+  options,
+  complete,
+}: {
+  organization: string | null;
+  options: Selection[];
+  complete: boolean;
+}) {
+  const client = useOlympus();
+  const active = options.find((org) => org._id === organization);
+  useEffect(() => {
+    if (
+      complete &&
+      organization &&
+      !active &&
+      client.organization === organization
+    )
+      client.setOrganization(null);
+  }, [client, organization, active, complete]);
+
+  return (
+    <>
+      <label htmlFor="organization">Organization</label>
+      <NativeSelect
+        id="organization"
+        value={active?._id ?? ""}
+        disabled={options.length === 0}
+        aria-busy={!complete}
+        onChange={(event) => client.setOrganization(event.target.value || null)}
+      >
+        <NativeSelectOption value="">
+          {!complete && options.length === 0
+            ? "Loading organizations…"
+            : options.length === 0
+              ? "No organizations available"
+              : "Choose an organization"}
+        </NativeSelectOption>
+        {options.map((org) => (
+          <NativeSelectOption key={org._id} value={org._id}>
+            {org.name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      {active && (
+        <DirectoryError key={active._id}>
+          <OrganizationAccess org={active._id} />
+        </DirectoryError>
+      )}
+    </>
+  );
+}
+
 function SignedIn() {
   const client = useOlympus();
-  const [selected, setSelected] = useState<Selection | null>(null);
-  useEffect(() => () => client.setOrganization(null), [client]);
-  function choose(org: Selection) {
-    setSelected(org);
-    client.setOrganization(org._id);
-  }
+  useLayoutEffect(() => () => client.setOrganization(null), [client]);
   const organization = useSyncExternalStore(
     (changed) => client.onOrganizationChange(changed),
     () => client.organization,
   );
   return (
-    <>
-      {organization && (
-        <header>
-          <h2>
-            {selected?._id === organization ? selected.name : organization}
-          </h2>
-          <Button
-            variant="outline"
-            onClick={() => client.setOrganization(null)}
-          >
-            Switch organization
-          </Button>
-        </header>
-      )}
-      <DirectoryError key={organization}>
-        {organization ? (
-          <OrganizationAccess org={organization} />
-        ) : (
-          <OrganizationPicker select={choose} />
-        )}
-      </DirectoryError>
-    </>
+    <DirectoryError>
+      <OrganizationPages
+        cursor={null}
+        previous={[]}
+        organization={organization}
+      />
+    </DirectoryError>
   );
 }
 
 export default function Index() {
   const { isAuthenticated, isLoading } = useOlympusAuth();
+  const { user } = useAuth();
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-8">
       <h1 className="text-3xl font-semibold">Organization access</h1>
@@ -194,7 +235,12 @@ export default function Index() {
       {isLoading ? (
         <p role="status">Checking account…</p>
       ) : (
-        isAuthenticated && <SignedIn />
+        isAuthenticated &&
+        user && (
+          <SignedIn
+            key={JSON.stringify([user.profile.iss, user.profile.sub])}
+          />
+        )
       )}
     </main>
   );

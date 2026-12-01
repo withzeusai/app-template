@@ -215,6 +215,20 @@ try {
     permission: "reports.read",
   });
   await edit(org, 0, { kind: "addMember", group, user });
+  // The dropdown can reach both memberships while either organization is active.
+  for (const selected of [org, other]) {
+    const names = [];
+    let cursor = null;
+    do {
+      const page = await read("bob", "directory:organizations", selected, {
+        cursor,
+        limit: 1,
+      });
+      names.push(...page.items.map((item) => item.name));
+      cursor = page.cursor;
+    } while (cursor !== null);
+    assert.deepEqual(names.sort(), ["Acme", "Beacon"]);
+  }
   const inherited = await read("bob", "directory:sources", org, { org });
   assert.equal(inherited.items[0].canViewGroup, false);
   await assert.rejects(
