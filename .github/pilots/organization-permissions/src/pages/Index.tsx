@@ -24,7 +24,7 @@ import { SignInButton } from "@/components/ui/signin";
 import OrganizationCreation from "./OrganizationCreation";
 
 class DirectoryError extends Component<
-  { children: ReactNode; message?: string },
+  { children: ReactNode; message?: string; onRetry?: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -34,10 +34,22 @@ class DirectoryError extends Component<
   render() {
     if (this.state.failed)
       return (
-        <p role="alert">
-          {this.props.message ??
-            "The directory is unavailable for this account."}
-        </p>
+        <>
+          <p role="alert">
+            {this.props.message ??
+              "The directory is unavailable for this account."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              this.props.onRetry?.();
+              this.setState({ failed: false });
+            }}
+          >
+            Try again
+          </Button>
+        </>
       );
     return this.props.children;
   }
@@ -255,7 +267,7 @@ function SignedIn() {
     client.setOrganization(org);
   }
   return (
-    <DirectoryError>
+    <DirectoryError onRetry={() => setDirectory(null)}>
       <OrganizationPages
         cursor={null}
         previous={noOrganizations}

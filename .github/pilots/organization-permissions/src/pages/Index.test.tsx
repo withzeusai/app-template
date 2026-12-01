@@ -151,6 +151,38 @@ function expectDirectoryLoading() {
   expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
 }
 
+it("retries a failed directory in the same session and rechecks the active membership", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<Index />, { onCaughtError: vi.fn() });
+  await user.selectOptions(organizationSelect(), "atlas");
+  expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
+
+  const unavailable = vi.spyOn(pages, "get").mockImplementation(() => {
+    throw new Error("Directory unavailable");
+  });
+  rerender(<Index />);
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    /directory is unavailable/i,
+  );
+  expectNoDashboard();
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+
+  unavailable.mockRestore();
+  pages.clear();
+  directory.canViewGroup.mockClear();
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+  expectDirectoryLoading();
+  expectNoDashboard();
+  expect(directory.canViewGroup).not.toHaveBeenCalled();
+
+  pages.set(null, { items: [beacon], cursor: null });
+  rerender(<Index />);
+  expect(client.organization).toBe("beacon");
+  expect(screen.getByText(/beacon-reporter/)).toBeInTheDocument();
+  expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
+});
+
 it("switches directly between organizations after loading every page, including empty pages", async () => {
   const user = userEvent.setup();
   pages.set("later-grants", { items: [beacon], cursor: "last-page" });
