@@ -86,10 +86,11 @@ node .github/scripts/check-permissions-pilot.mjs \
   --app "$PILOT_DIR/react-spa-olympus" --server "$OLYMPUS_SERVER_BINARY"
 ```
 
-The acceptance check runs a local issuer and development server. It provisions
-two users, signs app and settings requests, switches organizations, runs an
-access report, revokes access during suspension and recovers a disabled org.
-It then deploys a permission split and verifies that one org can approve its
+The acceptance check runs a local issuer and development server. It signs app
+and settings requests, enables and revokes workspace consent, and verifies
+that a new org’s creator receives a direct owner grant. It switches organizations,
+runs an access report, revokes access during suspension and recovers a disabled
+org. It then deploys a permission split and verifies that one org can approve its
 replacement grants while another keeps using the original permission.
 Set `OLYMPUS_PILOT_POSTGRES_URL` to a disposable database to run the same
 check on PostgreSQL. It defaults to a temporary SQLite database.
@@ -101,9 +102,15 @@ with multiple organizations can switch between them from the dashboard. Both
 direct and group grants count. A new user can sign up with Hercules before
 they belong to any organization.
 
+The pilot catalog opts into self-service organization creation. Workspace
+consent starts off. If a workspace owner enables creation in Hercules settings,
+signed-in app users can create an organization and receive its direct owner
+grant. Turning consent off hides the form and blocks new creation requests
+from app users. Existing grants still apply.
+
 For a hosted pilot, commit the generated directory at `react-spa-olympus/`
 on a dedicated template branch. Select that branch and a compatible Olympus
 cell in internal app creation. The pilot requires the Hercules auth backend
 that provisions users in both mapped app databases before issuing their
-tokens. The workspace owner creates the first organization and assigns its
-owner through Hercules settings.
+tokens. A workspace owner can also create an organization and assign its
+first owner directly through Hercules settings.

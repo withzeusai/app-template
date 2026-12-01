@@ -10,6 +10,19 @@ export const viewer = query(async (ctx) => {
   return user ? { id: user._id } : null;
 });
 
+export const organizationCreation = query((ctx) =>
+  ctx.directory.read({ kind: "organizationCreation" }),
+);
+
+export const createOrganization = mutation(
+  (ctx, { name, requestId }: { name: string; requestId: string }) =>
+    ctx.directory.edit({
+      requestId,
+      expectedRevision: 0,
+      command: { kind: "createOrganization", name },
+    }),
+);
+
 export const organizations = query((ctx, page: DirectoryPagination) =>
   ctx.directory.read({ kind: "organizations" }, page),
 );

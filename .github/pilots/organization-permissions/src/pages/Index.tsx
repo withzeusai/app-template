@@ -21,9 +21,10 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { SignInButton } from "@/components/ui/signin";
+import OrganizationCreation from "./OrganizationCreation";
 
 class DirectoryError extends Component<
-  { children: ReactNode },
+  { children: ReactNode; message?: string },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -32,7 +33,12 @@ class DirectoryError extends Component<
   }
   render() {
     if (this.state.failed)
-      return <p role="alert">The directory is unavailable for this account.</p>;
+      return (
+        <p role="alert">
+          {this.props.message ??
+            "The directory is unavailable for this account."}
+        </p>
+      );
     return this.props.children;
   }
 }
@@ -162,11 +168,14 @@ function OrganizationAccess({ org }: { org: string }) {
 function OrganizationMenu({
   organization,
   directory,
+  submitting,
+  select,
 }: {
   organization: string | null;
   directory: Directory | null;
+  submitting: boolean;
+  select: (organization: string | null) => void;
 }) {
-  const client = useOlympus();
   const options = directory?.options ?? noOrganizations;
   const complete = directory?.scope === organization;
   const active = options.find((org) => org._id === organization);
@@ -183,10 +192,8 @@ function OrganizationMenu({
           <NativeSelect
             id="organization"
             value={active?._id ?? ""}
-            disabled={!complete}
-            onChange={(event) =>
-              client.setOrganization(event.target.value || null)
-            }
+            disabled={!complete || submitting}
+            onChange={(event) => select(event.target.value || null)}
           >
             <NativeSelectOption value="">
               Choose an organization
@@ -216,6 +223,9 @@ function SignedIn() {
     () => client.organization,
   );
   const [directory, setDirectory] = useState<Directory | null>(null);
+  const [creation, setCreation] = useState<
+    "submitting" | { org: string } | null
+  >(null);
   const publish = useCallback(
     (options: Selection[] | null) => {
       if (client.organization !== organization) return;
@@ -226,13 +236,24 @@ function SignedIn() {
         return;
       }
       setDirectory({ scope: organization, options });
+      // The directory can update before the create mutation replies. Switching
+      // scope now would cancel the pending SDK request.
+      if (creation === "submitting") return;
+      const created = options.find((org) => org._id === creation?.org);
       const active = options.find((org) => org._id === organization);
       const target =
-        options.length === 1 ? options[0]._id : (active?._id ?? null);
+        created?._id ??
+        (options.length === 1 ? options[0]._id : active?._id) ??
+        null;
+      if (created) setCreation(null);
       if (target !== organization) client.setOrganization(target);
     },
-    [client, organization],
+    [client, organization, creation],
   );
+  function select(org: string | null) {
+    setCreation(null);
+    client.setOrganization(org);
+  }
   return (
     <DirectoryError>
       <OrganizationPages
@@ -240,7 +261,22 @@ function SignedIn() {
         previous={noOrganizations}
         publish={publish}
       />
-      <OrganizationMenu organization={organization} directory={directory} />
+      <OrganizationMenu
+        organization={organization}
+        directory={directory}
+        submitting={creation === "submitting"}
+        select={select}
+      />
+      {creation && creation !== "submitting" && (
+        <p role="status">Organization created. Waiting for access…</p>
+      )}
+      <DirectoryError message="Organization creation is unavailable.">
+        <OrganizationCreation
+          submitting={creation === "submitting"}
+          onStart={() => setCreation("submitting")}
+          onFinish={(org) => setCreation(org ? { org } : null)}
+        />
+      </DirectoryError>
     </DirectoryError>
   );
 }

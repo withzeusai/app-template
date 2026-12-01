@@ -192,16 +192,59 @@ try {
   const { id: owner } = await backend.putUser(alice);
   const { id: user } = await backend.putUser(bob);
   assert.deepEqual(await read("alice", "directory:viewer"), { id: owner });
-  const { org } = await settingsEdit({
-    kind: "createOrganization",
-    name: "Acme",
-    owner,
-  });
-  const memberships = async () =>
-    (await read("bob", "directory:organizations")).items.map(
+  const memberships = async (subject) =>
+    (await read(subject, "directory:organizations")).items.map(
       (item) => item._id,
     );
-  assert.deepEqual(await memberships(), []);
+  const creationAllowed = async (allowed, selected) =>
+    assert.deepEqual(
+      await read("alice", "directory:organizationCreation", selected),
+      {
+        items: [{ allowed }],
+        cursor: null,
+      },
+    );
+  const createOrganization = (requestId, name, selected) =>
+    appCall(
+      "alice",
+      "mutation",
+      "directory:createOrganization",
+      { requestId, name },
+      selected,
+    );
+  assert.deepEqual(await memberships("alice"), []);
+  await creationAllowed(false);
+  await assert.rejects(
+    createOrganization(randomUUID(), "Acme"),
+    /^Error: 403 /,
+  );
+
+  const consent = await settingsEdit({
+    kind: "setOrganizationCreation",
+    enabled: true,
+  });
+  await creationAllowed(true);
+  const requestId = randomUUID();
+  const receipt = await createOrganization(requestId, "Acme");
+  const { org } = receipt;
+  assert.deepEqual(await createOrganization(requestId, "Acme", org), receipt);
+  assert.deepEqual(await memberships("alice"), [org]);
+  assert.deepEqual(await read("alice", "directory:sources", org, { org }), {
+    items: [{ kind: "user", id: owner, permissions: ["owner"] }],
+    cursor: null,
+  });
+
+  await settingsEdit(
+    { kind: "setOrganizationCreation", enabled: false },
+    consent.revision,
+  );
+  await creationAllowed(false, org);
+  await assert.rejects(
+    createOrganization(randomUUID(), "Cedar", org),
+    /^Error: 403 /,
+  );
+  assert.deepEqual(await memberships("alice"), [org]);
+  assert.deepEqual(await memberships("bob"), []);
   const { target: group } = await edit(org, 0, {
     kind: "createGroup",
     name: "Analysts",
@@ -215,12 +258,48 @@ try {
     permission: "reports.read",
   });
   await edit(org, 0, { kind: "addMember", group, user });
-  assert.deepEqual(await memberships(), [org]); // Bob's only grant comes from Analysts.
+  assert.deepEqual(await memberships("bob"), [org]); // Bob's only grant comes from Analysts.
   const { org: other } = await settingsEdit({
     kind: "createOrganization",
     name: "Beacon",
     owner: user,
   });
+  // Acme's creator joins Beacon through a group with read-only report access.
+  const { target: readers } = await edit(
+    other,
+    0,
+    {
+      kind: "createGroup",
+      name: "Readers",
+      owner: user,
+    },
+    "bob",
+  );
+  await edit(
+    other,
+    0,
+    {
+      kind: "grant",
+      recipient: { kind: "group", id: readers },
+      permission: "reports.read",
+    },
+    "bob",
+  );
+  await edit(
+    other,
+    0,
+    { kind: "addMember", group: readers, user: owner },
+    "bob",
+  );
+  assert.deepEqual((await memberships("alice")).sort(), [org, other].sort());
+  assert.deepEqual(await read("alice", "reports:access", other), {
+    view: true,
+    run: false,
+  });
+  await assert.rejects(
+    appCall("alice", "mutation", "reports:run", {}, other),
+    /^Error: 403 /,
+  );
   // The dropdown can reach both memberships while either organization is active.
   for (const selected of [org, other]) {
     const names = [];
@@ -288,7 +367,7 @@ try {
     run: false,
   });
   await assert.rejects(read("bob", "reports:recent", org), /403/);
-  assert.deepEqual(await memberships(), [other]);
+  assert.deepEqual(await memberships("bob"), [other]);
   await edit(org, 1, { kind: "disableOrganization" });
   await settingsEdit({ kind: "recoverOwner", org, user }, 2);
   await settingsEdit({ kind: "reactivateOrganization", org }, 2);
@@ -309,7 +388,7 @@ try {
     group,
   });
   console.log(
-    "Generated app passed authenticated two-organization, revocation, reactivation, settings recovery and permission split checks.",
+    "Generated app passed signed self-service creation, two-organization access, revocation, reactivation, settings recovery and permission split checks.",
   );
 } finally {
   if (service.exitCode === null) service.kill("SIGTERM");

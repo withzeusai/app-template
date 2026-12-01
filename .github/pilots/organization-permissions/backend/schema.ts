@@ -10,6 +10,7 @@ export default schema(
   },
   {
     permissions: {
+      selfServiceOrganizations: true,
       definitions: { "reports.read": {}, "reports.run": {} },
       operations: {
         "reports.view": ["reports.read"],

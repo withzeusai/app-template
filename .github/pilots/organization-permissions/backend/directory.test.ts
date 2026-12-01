@@ -2,7 +2,7 @@ import { olympusTest } from "@usehercules/olympus/test";
 import { expect, it } from "vitest";
 import { api } from "./.olympus/api";
 
-it("uses the provisioned user and leaves organization creation to workspace settings", async () => {
+it("requires workspace consent before a provisioned user can create an organization", async () => {
   const backend = await olympusTest({
     env: {
       HERCULES_OIDC_AUTHORITY: "https://olympus.test",
@@ -18,13 +18,14 @@ it("uses the provisioned user and leaves organization creation to workspace sett
     items: [],
     cursor: null,
   });
+  expect(await ada.query(api.directory.organizationCreation)).toEqual({
+    items: [{ allowed: false }],
+    cursor: null,
+  });
   await expect(
-    ada.mutation(api.directory.edit, {
-      edit: {
-        requestId: "create",
-        expectedRevision: 0,
-        command: { kind: "createOrganization", name: "App-created" },
-      },
+    ada.mutation(api.directory.createOrganization, {
+      requestId: "create",
+      name: "App-created",
     }),
   ).rejects.toThrow();
   await expect(ada.mutation(api.reports.run)).rejects.toThrow();

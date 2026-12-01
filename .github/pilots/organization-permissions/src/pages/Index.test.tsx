@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { getFunctionPath, type FunctionRef } from "@usehercules/olympus/client";
@@ -29,9 +29,16 @@ const cedar = { _id: "cedar", name: "Cedar" };
 type Page = { items: (typeof atlas)[]; cursor: string | null };
 const pages = new Map<string | null, Page>();
 const loadingScopes = new Set<string>();
-const signinRedirect = vi.fn();
 const auth = { isLoading: false, isAuthenticated: true };
 const profile = { iss: "issuer", sub: "sam" };
+const signin = vi.fn();
+const signinRedirect = vi.fn();
+const createResult = { org: cedar._id, target: cedar._id, revision: 1 };
+const createOrganization =
+  vi.fn<
+    (args: { name: string; requestId: string }) => Promise<typeof createResult>
+  >();
+let creationPolicy: { items: { allowed: boolean }[]; cursor: null } | undefined;
 const directory = {
   canViewGroup: vi.fn((org?: string) => org === "atlas"),
   group: vi.fn((args?: { org?: string; group?: string }) => {
@@ -43,11 +50,14 @@ const directory = {
 
 beforeEach(() => {
   client.setOrganization(null);
-  signinRedirect.mockReset();
   auth.isLoading = false;
   auth.isAuthenticated = true;
   profile.iss = "issuer";
   profile.sub = "sam";
+  signin.mockClear();
+  signinRedirect.mockReset();
+  createOrganization.mockReset();
+  creationPolicy = { items: [{ allowed: false }], cursor: null };
   pages.clear();
   loadingScopes.clear();
   pages.set(null, { items: [], cursor: "first-grant" });
@@ -57,22 +67,34 @@ beforeEach(() => {
   directory.group.mockClear();
 });
 
-vi.mock("@/components/ui/signin", () => ({ SignInButton: () => null }));
 vi.mock("@usehercules/auth/react", () => ({
   useAuth: () => ({
+    ...auth,
     user: auth.isAuthenticated ? { profile } : null,
+    signin,
     signinRedirect,
   }),
 }));
 vi.mock("@usehercules/olympus/react", () => ({
   useOlympus: () => client,
   useOlympusAuth: () => auth,
-  useMutation: () => vi.fn(),
+  useMutation: (ref: FunctionRef) => {
+    switch (getFunctionPath(ref)) {
+      case "directory:createOrganization":
+        return createOrganization;
+      case "reports:run":
+        return vi.fn();
+      default:
+        throw new Error("Unexpected mutation " + String(ref));
+    }
+  },
   useQuery: (
     ref: FunctionRef,
     args?: { cursor?: string | null; org?: string; group?: string },
   ) => {
     switch (getFunctionPath(ref)) {
+      case "directory:organizationCreation":
+        return creationPolicy;
       case "directory:organizations":
         if (client.organization && loadingScopes.has(client.organization))
           return undefined;
@@ -352,6 +374,49 @@ it.each(["iss", "sub"] as const)(
   },
 );
 
+function createButton() {
+  return screen.getByRole("button", { name: "Create organization" });
+}
+
+function organizationName() {
+  return screen.getByRole("textbox", { name: "Organization name" });
+}
+
+function expectNoCreateForm() {
+  expect(
+    screen.queryByRole("textbox", { name: "Organization name" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Create organization" }),
+  ).not.toBeInTheDocument();
+}
+
+function holdCreation() {
+  let resolve!: (result: typeof createResult) => void;
+  const pending = new Promise<typeof createResult>((done) => {
+    resolve = done;
+  });
+  createOrganization.mockReturnValueOnce(pending);
+  return () =>
+    act(async () => {
+      resolve(createResult);
+      await pending;
+    });
+}
+
+it("opens hosted authentication for sign-in or sign-up before showing tenant controls", async () => {
+  auth.isAuthenticated = false;
+  creationPolicy = { items: [{ allowed: true }], cursor: null };
+  const user = userEvent.setup();
+  render(<Index />);
+  expect(screen.getByText(/sign up/i)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /sign in/i }));
+  expect(signin).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expectNoDashboard();
+  expectNoCreateForm();
+});
+
 it("opens hosted sign-up with a return path and hides it after sign-in", async () => {
   const user = userEvent.setup();
   auth.isAuthenticated = false;
@@ -368,3 +433,124 @@ it("opens hosted sign-up with a return path and hides it after sign-in", async (
     screen.queryByRole("button", { name: "Sign up" }),
   ).not.toBeInTheDocument();
 });
+
+it("waits for a pending create receipt when the first membership arrives before it", async () => {
+  const user = userEvent.setup();
+  creationPolicy = { items: [{ allowed: true }], cursor: null };
+  const complete = holdCreation();
+  pages.set(null, { items: [], cursor: null });
+  const { rerender } = render(<Index />);
+  await user.type(organizationName(), "Cedar");
+  await user.click(createButton());
+  pages.set(null, { items: [cedar], cursor: null });
+  rerender(<Index />);
+  expect(client.organization).toBeNull();
+  expectNoDashboard();
+  await complete();
+  expect(client.organization).toBe("cedar");
+  expect(screen.getByText(/cedar-reporter/)).toBeInTheDocument();
+});
+
+it.each([
+  { memberships: "zero", items: [] },
+  { memberships: "one", items: [atlas] },
+  { memberships: "multiple", items: [atlas, beacon] },
+])(
+  "only offers organization creation with a live allowance for $memberships memberships",
+  ({ items }) => {
+    pages.set(null, { items, cursor: null });
+    creationPolicy = undefined;
+    const { rerender } = render(<Index />);
+    expectNoCreateForm();
+    creationPolicy = { items: [], cursor: null };
+    rerender(<Index />);
+    expectNoCreateForm();
+    creationPolicy = { items: [{ allowed: false }], cursor: null };
+    rerender(<Index />);
+    expectNoCreateForm();
+
+    creationPolicy = { items: [{ allowed: true }], cursor: null };
+    rerender(<Index />);
+    expect(organizationName()).toBeEnabled();
+    expect(createButton()).toBeInTheDocument();
+    creationPolicy = { items: [{ allowed: false }], cursor: null };
+    rerender(<Index />);
+    expectNoCreateForm();
+    expect(createOrganization).not.toHaveBeenCalled();
+  },
+);
+
+it("allows one outstanding creation and enters the new organization after its directory grant appears", async () => {
+  creationPolicy = { items: [{ allowed: true }], cursor: null };
+  const complete = holdCreation();
+  const user = userEvent.setup();
+  const { rerender } = render(<Index />);
+  await user.selectOptions(organizationSelect(), "atlas");
+  const setOrganization = vi.spyOn(client, "setOrganization");
+  await user.type(organizationName(), "Cedar");
+  await user.dblClick(createButton());
+  expect(createOrganization).toHaveBeenCalledOnce();
+  expect(createOrganization).toHaveBeenCalledWith({
+    name: "Cedar",
+    requestId: expect.stringMatching(/\S/),
+  });
+
+  await complete();
+  expect(screen.getByText(/organization created/i)).toBeInTheDocument();
+  expect(setOrganization).not.toHaveBeenCalledWith("cedar");
+  expect(screen.queryByText(/cedar-reporter/)).not.toBeInTheDocument();
+  pages.set("later-grants", { items: [beacon, cedar], cursor: null });
+  rerender(<Index />);
+  expect(organizationSelect()).toHaveValue("cedar");
+  expect(screen.getByText(/cedar-reporter/)).toBeInTheDocument();
+  expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
+});
+
+it("retries the same organization creation with the same request ID", async () => {
+  creationPolicy = { items: [{ allowed: true }], cursor: null };
+  createOrganization.mockRejectedValueOnce(new Error("Response interrupted"));
+  createOrganization.mockResolvedValueOnce(createResult);
+  const user = userEvent.setup();
+  render(<Index />);
+  await user.type(organizationName(), "Cedar");
+  await user.click(createButton());
+  expect(createOrganization).toHaveBeenCalledOnce();
+  expect(organizationName()).toHaveValue("Cedar");
+
+  await user.click(createButton());
+  const [initial, retry] = createOrganization.mock.calls;
+  expect(initial).toEqual([
+    { name: "Cedar", requestId: expect.stringMatching(/\S/) },
+  ]);
+  expect(retry).toEqual(initial);
+});
+
+it.each(["sign-out", "account switch"])(
+  "ignores a previous account's creation response after %s",
+  async (transition) => {
+    creationPolicy = { items: [{ allowed: true }], cursor: null };
+    const complete = holdCreation();
+    const user = userEvent.setup();
+    const { rerender } = render(<Index />);
+    await user.type(organizationName(), "Cedar");
+    await user.click(createButton());
+    expect(createOrganization).toHaveBeenCalledOnce();
+
+    if (transition === "sign-out") {
+      auth.isAuthenticated = false;
+      rerender(<Index />);
+      expectNoCreateForm();
+    }
+    profile.sub = "another-user";
+    auth.isAuthenticated = true;
+    pages.set(null, { items: [beacon, cedar], cursor: null });
+    rerender(<Index />);
+    await user.selectOptions(organizationSelect(), "beacon");
+    const setOrganization = vi.spyOn(client, "setOrganization");
+    await complete();
+    expect(setOrganization).not.toHaveBeenCalledWith("cedar");
+    expect(organizationSelect()).toHaveValue("beacon");
+    expect(screen.getByText(/beacon-reporter/)).toBeInTheDocument();
+    expect(screen.queryByText(/cedar-reporter/)).not.toBeInTheDocument();
+  },
+);
