@@ -25,8 +25,10 @@ const client = vi.hoisted(() => {
 
 const atlas = { _id: "atlas", name: "Atlas" };
 const beacon = { _id: "beacon", name: "Beacon" };
+const cedar = { _id: "cedar", name: "Cedar" };
 type Page = { items: (typeof atlas)[]; cursor: string | null };
 const pages = new Map<string | null, Page>();
+const loadingScopes = new Set<string>();
 const auth = { isLoading: false, isAuthenticated: true };
 const profile = { iss: "issuer", sub: "sam" };
 const directory = {
@@ -45,6 +47,7 @@ beforeEach(() => {
   profile.iss = "issuer";
   profile.sub = "sam";
   pages.clear();
+  loadingScopes.clear();
   pages.set(null, { items: [], cursor: "first-grant" });
   pages.set("first-grant", { items: [atlas], cursor: "later-grants" });
   pages.set("later-grants", { items: [beacon], cursor: null });
@@ -66,6 +69,8 @@ vi.mock("@usehercules/olympus/react", () => ({
   ) => {
     switch (getFunctionPath(ref)) {
       case "directory:organizations":
+        if (client.organization && loadingScopes.has(client.organization))
+          return undefined;
         return pages.get(args?.cursor ?? null);
       case "reports:access":
         return { view: true, run: client.organization === "atlas" };
@@ -103,9 +108,32 @@ function organizationSelect() {
   return screen.getByRole("combobox", { name: "Organization" });
 }
 
-it("switches directly between grants on different pages after an empty first page", async () => {
+function expectNoDashboard() {
+  expect(
+    screen.queryByRole("heading", { name: "Grant sources" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Run access report" }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/-reporter/)).not.toBeInTheDocument();
+  expect(screen.queryByText("Group owner: Ada")).not.toBeInTheDocument();
+}
+
+function expectDirectoryLoading() {
+  expect(screen.getByText(/loading organizations/i)).toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+}
+
+it("switches directly between organizations after loading every page, including empty pages", async () => {
   const user = userEvent.setup();
-  render(<Index />);
+  pages.set("later-grants", { items: [beacon], cursor: "last-page" });
+  const { rerender } = render(<Index />);
+  expectDirectoryLoading();
+  expect(client.organization).toBeNull();
+  expectNoDashboard();
+  pages.set("last-page", { items: [], cursor: null });
+  rerender(<Index />);
+  expect(organizationSelect()).toHaveValue("");
   await user.selectOptions(organizationSelect(), "atlas");
   expect(organizationSelect()).toHaveValue("atlas");
   expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
@@ -139,48 +167,121 @@ it("switches directly between grants on different pages after an empty first pag
   expect(screen.queryByText(/-reporter/)).not.toBeInTheDocument();
 });
 
-it("distinguishes a pending directory from an empty one and lets the user select a sole grant", async () => {
-  const user = userEvent.setup();
+it("shows an empty directory only after the final empty page arrives", () => {
   pages.clear();
   const { rerender } = render(<Index />);
-  expect(organizationSelect()).toBeDisabled();
-  expect(screen.getByRole("option", { name: /loading/i })).toBeInTheDocument();
-
-  pages.set(null, { items: [], cursor: null });
+  expectDirectoryLoading();
+  pages.set(null, { items: [], cursor: "continuation" });
   rerender(<Index />);
-  expect(organizationSelect()).toBeDisabled();
-  expect(
-    screen.getByRole("option", { name: /no organizations/i }),
-  ).toBeInTheDocument();
+  expectDirectoryLoading();
+  expect(screen.queryByText(/no organizations/i)).not.toBeInTheDocument();
 
-  pages.set(null, { items: [beacon], cursor: null });
+  pages.set("continuation", { items: [], cursor: null });
   rerender(<Index />);
-  expect(organizationSelect()).toHaveValue("");
   expect(client.organization).toBeNull();
+  expect(screen.getByText(/no organizations/i)).toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expectNoDashboard();
+});
+
+it("enters a sole organization after pagination finishes and keeps it selected when a second grant arrives", () => {
+  pages.delete("later-grants");
+  const { rerender } = render(<Index />);
+  expectDirectoryLoading();
+  expect(client.organization).toBeNull();
+  expectNoDashboard();
+
+  pages.set("later-grants", { items: [], cursor: null });
+  rerender(<Index />);
+  expect(client.organization).toBe("atlas");
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.getByText("Atlas")).toBeInTheDocument();
+  expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
+  expect(screen.getByText(/Analysts: reports.read/)).toBeInTheDocument();
+
+  pages.set("later-grants", { items: [beacon], cursor: null });
+  rerender(<Index />);
+  expect(client.organization).toBe("atlas");
+  expect(organizationSelect()).toHaveValue("atlas");
   expect(screen.getByRole("option", { name: "Beacon" })).toBeInTheDocument();
+  expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
+});
+
+it("keeps the confirmed organization name visible while the client reloads in the new scope", async () => {
+  const user = userEvent.setup();
+  pages.set(null, { items: [atlas], cursor: null });
+  loadingScopes.add("atlas");
+  const { rerender } = render(<Index />);
+  expect(client.organization).toBe("atlas");
+  expect(screen.getByRole("heading", { name: "Atlas" })).toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expectNoDashboard();
+
+  loadingScopes.delete("atlas");
+  pages.set(null, { items: [atlas, beacon], cursor: null });
+  rerender(<Index />);
+  expect(organizationSelect()).toHaveValue("atlas");
+  expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
+
+  loadingScopes.add("beacon");
   await user.selectOptions(organizationSelect(), "beacon");
+  expect(organizationSelect()).toHaveValue("beacon");
+  expect(organizationSelect()).toBeDisabled();
+  expectNoDashboard();
+
+  loadingScopes.delete("beacon");
+  rerender(<Index />);
+  expect(organizationSelect()).toBeEnabled();
   expect(screen.getByText(/beacon-reporter/)).toBeInTheDocument();
 });
 
-it("retains the selected grant while its page loads and clears the scope when the grant disappears", async () => {
+it("replaces a revoked selection with the sole remaining organization and clears it when the last grant disappears", async () => {
   const user = userEvent.setup();
   const { rerender } = render(<Index />);
-  await user.selectOptions(organizationSelect(), "beacon");
+  await user.selectOptions(organizationSelect(), "atlas");
+  await user.click(screen.getByRole("button", { name: "View group owner" }));
 
-  pages.set("first-grant", { items: [atlas], cursor: "updated-grants" });
+  pages.set(null, { items: [beacon], cursor: "new-last-page" });
+  rerender(<Index />);
+  expectDirectoryLoading();
+  expect(client.organization).toBe("atlas");
+  expectNoDashboard();
+
+  pages.set("new-last-page", { items: [], cursor: null });
   rerender(<Index />);
   expect(client.organization).toBe("beacon");
-  expect(screen.queryByText(/beacon-reporter/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.getByText("Beacon")).toBeInTheDocument();
+  expect(screen.getByText(/beacon-reporter/)).toBeInTheDocument();
+  expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
+  expect(screen.queryByText("Group owner: Ada")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Run access report" }),
+  ).not.toBeInTheDocument();
 
-  pages.set("updated-grants", { items: [], cursor: null });
+  pages.set(null, { items: [], cursor: null });
+  rerender(<Index />);
+  expect(client.organization).toBeNull();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.getByText(/no organizations/i)).toBeInTheDocument();
+  expectNoDashboard();
+});
+
+it("clears a revoked selection when several alternatives remain", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<Index />);
+  await user.selectOptions(organizationSelect(), "atlas");
+  pages.set("first-grant", { items: [beacon, cedar], cursor: null });
   rerender(<Index />);
   expect(client.organization).toBeNull();
   expect(organizationSelect()).toHaveValue("");
   expect(
-    screen.queryByRole("option", { name: "Beacon" }),
+    screen.queryByRole("option", { name: "Atlas" }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole("option", { name: "Atlas" })).toBeInTheDocument();
-  expect(screen.queryByText(/beacon-reporter/)).not.toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "Beacon" })).toBeInTheDocument();
+  expectNoDashboard();
+  await user.selectOptions(organizationSelect(), "cedar");
+  expect(screen.getByText(/cedar-reporter/)).toBeInTheDocument();
 });
 
 it("stops reading a group's owner when permission to view it is revoked", async () => {
@@ -224,11 +325,10 @@ it("clears the scope on sign-out and loads the next account's grants after authe
   auth.isLoading = false;
   auth.isAuthenticated = true;
   rerender(<Index />);
-  expect(organizationSelect()).toHaveValue("");
-  expect(
-    screen.queryByRole("option", { name: "Atlas" }),
-  ).not.toBeInTheDocument();
-  await user.selectOptions(organizationSelect(), "beacon");
+  expect(client.organization).toBe("beacon");
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  expect(screen.getByText("Beacon")).toBeInTheDocument();
+  expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
   expect(screen.getByText(/beacon-reporter/)).toBeInTheDocument();
 });
 

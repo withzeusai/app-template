@@ -1,7 +1,8 @@
 import {
   Component,
-  useEffect,
+  useCallback,
   useLayoutEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -38,36 +39,38 @@ class DirectoryError extends Component<
 
 type Selection = { _id: string; name: string };
 
+type Directory = { scope: string | null; options: Selection[] };
+const noOrganizations: Selection[] = [];
+
 // Directory cursors are bound to the account and selected organization. Keep
 // earlier pages subscribed so a changed grant can replace the rest of the chain.
 function OrganizationPages({
   cursor,
   previous,
-  organization,
+  publish,
 }: {
   cursor: string | null;
   previous: Selection[];
-  organization: string | null;
+  publish: (options: Selection[] | null) => void;
 }) {
   const page = useQuery(api.directory.organizations, { cursor, limit: 64 });
-  const options = page ? previous.concat(page.items) : previous;
-  if (page?.cursor) {
-    return (
-      <OrganizationPages
-        key={page.cursor}
-        cursor={page.cursor}
-        previous={options}
-        organization={organization}
-      />
-    );
-  }
-  return (
-    <OrganizationMenu
-      organization={organization}
-      options={options}
-      complete={!!page}
-    />
+  const options = useMemo(
+    () => (page ? previous.concat(page.items) : null),
+    [page, previous],
   );
+  const next = page?.cursor;
+  useLayoutEffect(() => {
+    if (!next) publish(options);
+  }, [next, options, publish]);
+
+  return next && options ? (
+    <OrganizationPages
+      key={next}
+      cursor={next}
+      previous={options}
+      publish={publish}
+    />
+  ) : null;
 }
 
 function GroupOwner({ org, group }: { org: string; group: string }) {
@@ -96,12 +99,14 @@ function RecentReports() {
 }
 
 function OrganizationAccess({ org }: { org: string }) {
+  const client = useOlympus();
   const [cursor, setCursor] = useState<string | null>(null);
   const [group, setGroup] = useState<string | null>(null);
   const access = useQuery(api.reports.access);
   const run = useMutation(api.reports.run);
   const [result, setResult] = useState("");
   async function runReport() {
+    if (client.organization !== org) return;
     try {
       await run();
       setResult("Access report saved.");
@@ -156,49 +161,45 @@ function OrganizationAccess({ org }: { org: string }) {
 
 function OrganizationMenu({
   organization,
-  options,
-  complete,
+  directory,
 }: {
   organization: string | null;
-  options: Selection[];
-  complete: boolean;
+  directory: Directory | null;
 }) {
   const client = useOlympus();
+  const options = directory?.options ?? noOrganizations;
+  const complete = directory?.scope === organization;
   const active = options.find((org) => org._id === organization);
-  useEffect(() => {
-    if (
-      complete &&
-      organization &&
-      !active &&
-      client.organization === organization
-    )
-      client.setOrganization(null);
-  }, [client, organization, active, complete]);
-
+  const sole = options.length === 1 ? options[0] : undefined;
+  if (!directory) return <p role="status">Loading organizations…</p>;
+  if (!options.length) return <p>No organizations available.</p>;
   return (
     <>
-      <label htmlFor="organization">Organization</label>
-      <NativeSelect
-        id="organization"
-        value={active?._id ?? ""}
-        disabled={options.length === 0}
-        aria-busy={!complete}
-        onChange={(event) => client.setOrganization(event.target.value || null)}
-      >
-        <NativeSelectOption value="">
-          {!complete && options.length === 0
-            ? "Loading organizations…"
-            : options.length === 0
-              ? "No organizations available"
-              : "Choose an organization"}
-        </NativeSelectOption>
-        {options.map((org) => (
-          <NativeSelectOption key={org._id} value={org._id}>
-            {org.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-      {active && (
+      {sole ? (
+        <h2>{sole.name}</h2>
+      ) : (
+        <>
+          <label htmlFor="organization">Organization</label>
+          <NativeSelect
+            id="organization"
+            value={active?._id ?? ""}
+            disabled={!complete}
+            onChange={(event) =>
+              client.setOrganization(event.target.value || null)
+            }
+          >
+            <NativeSelectOption value="">
+              Choose an organization
+            </NativeSelectOption>
+            {options.map((org) => (
+              <NativeSelectOption key={org._id} value={org._id}>
+                {org.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </>
+      )}
+      {complete && active && (
         <DirectoryError key={active._id}>
           <OrganizationAccess org={active._id} />
         </DirectoryError>
@@ -214,13 +215,32 @@ function SignedIn() {
     (changed) => client.onOrganizationChange(changed),
     () => client.organization,
   );
+  const [directory, setDirectory] = useState<Directory | null>(null);
+  const publish = useCallback(
+    (options: Selection[] | null) => {
+      if (client.organization !== organization) return;
+      if (!options) {
+        // A switch restarts every query. Keep the confirmed organization names
+        // visible while the new scope loads, with its actions disabled.
+        setDirectory((last) => (last?.scope === organization ? null : last));
+        return;
+      }
+      setDirectory({ scope: organization, options });
+      const active = options.find((org) => org._id === organization);
+      const target =
+        options.length === 1 ? options[0]._id : (active?._id ?? null);
+      if (target !== organization) client.setOrganization(target);
+    },
+    [client, organization],
+  );
   return (
     <DirectoryError>
       <OrganizationPages
         cursor={null}
-        previous={[]}
-        organization={organization}
+        previous={noOrganizations}
+        publish={publish}
       />
+      <OrganizationMenu organization={organization} directory={directory} />
     </DirectoryError>
   );
 }

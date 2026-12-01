@@ -197,11 +197,11 @@ try {
     name: "Acme",
     owner,
   });
-  const { org: other } = await settingsEdit({
-    kind: "createOrganization",
-    name: "Beacon",
-    owner: user,
-  });
+  const memberships = async () =>
+    (await read("bob", "directory:organizations")).items.map(
+      (item) => item._id,
+    );
+  assert.deepEqual(await memberships(), []);
   const { target: group } = await edit(org, 0, {
     kind: "createGroup",
     name: "Analysts",
@@ -215,6 +215,12 @@ try {
     permission: "reports.read",
   });
   await edit(org, 0, { kind: "addMember", group, user });
+  assert.deepEqual(await memberships(), [org]); // Bob's only grant comes from Analysts.
+  const { org: other } = await settingsEdit({
+    kind: "createOrganization",
+    name: "Beacon",
+    owner: user,
+  });
   // The dropdown can reach both memberships while either organization is active.
   for (const selected of [org, other]) {
     const names = [];
@@ -282,10 +288,7 @@ try {
     run: false,
   });
   await assert.rejects(read("bob", "reports:recent", org), /403/);
-  assert.deepEqual(
-    (await read("bob", "directory:organizations")).items.map((i) => i._id),
-    [other],
-  );
+  assert.deepEqual(await memberships(), [other]);
   await edit(org, 1, { kind: "disableOrganization" });
   await settingsEdit({ kind: "recoverOwner", org, user }, 2);
   await settingsEdit({ kind: "reactivateOrganization", org }, 2);
