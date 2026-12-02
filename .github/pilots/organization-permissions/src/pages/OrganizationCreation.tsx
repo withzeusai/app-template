@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "@usehercules/olympus/react";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/backend/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

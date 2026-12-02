@@ -14,7 +14,7 @@ import {
   useQuery,
 } from "@usehercules/olympus/react";
 import { useAuth } from "@usehercules/auth/react";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/backend/_generated/api";
 import { Button } from "@/components/ui/button";
 import {
   NativeSelect,

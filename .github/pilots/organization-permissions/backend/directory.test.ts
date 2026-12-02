@@ -1,9 +1,10 @@
 import { olympusTest } from "@usehercules/olympus/test";
 import { expect, it } from "vitest";
-import { api } from "./.olympus/api";
+import { api } from "./_generated/api";
 
 it("requires workspace consent before a provisioned user can create an organization", async () => {
   const backend = await olympusTest({
+    dir: "backend",
     env: {
       HERCULES_OIDC_AUTHORITY: "https://olympus.test",
       HERCULES_OIDC_CLIENT_ID: "app",

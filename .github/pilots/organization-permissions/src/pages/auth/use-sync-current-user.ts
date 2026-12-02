@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useOlympus } from "@usehercules/olympus/react";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/backend/_generated/api";
 
 // Hercules provisions the user before sign-in completes.
 export function useSyncCurrentUser() {

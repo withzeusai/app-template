@@ -1,5 +1,5 @@
 import type { DocumentId } from "@usehercules/olympus/server";
-import { mutation, query } from "./.olympus/server";
+import { mutation, query } from "./_generated/server";
 
 // Check each independently grantable operation against the selected organization.
 export const access = query(async (ctx) => {

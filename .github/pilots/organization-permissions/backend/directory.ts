@@ -3,7 +3,7 @@ import type {
   DirectoryPagination,
   GrantLookup,
 } from "@usehercules/olympus/server";
-import { mutation, query } from "./.olympus/server";
+import { mutation, query } from "./_generated/server";
 
 export const viewer = query(async (ctx) => {
   const user = await ctx.auth.user();

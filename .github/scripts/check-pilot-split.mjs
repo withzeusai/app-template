@@ -38,7 +38,7 @@ export async function checkPilotSplit({
   await writeFile(
     path.join(dir, "split.ts"),
     `
-import { query } from "./.olympus/server";
+import { query } from "./_generated/server";
 export const layout = query(async (ctx) => {
   const org = await ctx.auth.organization();
   if (!org) throw new Error("Choose an organization.");
