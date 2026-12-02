@@ -131,10 +131,12 @@ test("materializes the tanstack-start-olympus template as tanstack-start on Olym
   assert.equal(packageJson.devDependencies["convex-test"], undefined);
   await assert.rejects(readFile(path.join(root, "convex/schema.ts")));
 
-  await access(path.join(root, "backend/schema.ts"));
-  await access(path.join(root, "backend/olympus.config.ts"));
+  await access(path.join(root, "olympus/schema.ts"));
+  await access(path.join(root, "olympus/olympus.config.ts"));
   // Generated and committed, so the app type checks before any codegen.
-  await access(path.join(root, "backend/.olympus/api.ts"));
+  await access(path.join(root, "olympus/_generated/api.ts"));
+  // The folders' names before: backend/ and, hidden, backend/.olympus/.
+  await assert.rejects(readFile(path.join(root, "backend/schema.ts")));
   await access(path.join(root, "src/router.tsx"));
   await access(path.join(root, "src/routes/__root.tsx"));
 });

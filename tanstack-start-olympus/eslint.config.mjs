@@ -13,7 +13,7 @@ export default defineConfig([
     ".output",
     ".tanstack",
     ".github",
-    "**/.olympus/*",
+    "**/_generated/*",
     "src/routeTree.gen.ts",
   ]),
   {

@@ -10,7 +10,7 @@
     "backend": "olympus dev",
     "codegen": "olympus codegen",
     "generate-routes": "tsr generate",
-    "typecheck": "tsr generate && tsc --noEmit && tsc --noEmit --project backend/tsconfig.json",
+    "typecheck": "tsr generate && tsc --noEmit && tsc --noEmit --project olympus/tsconfig.json",
     "test": "vitest run",
     "lint": "eslint . --max-warnings=0",
     "prettier-fix": "prettier --write .",

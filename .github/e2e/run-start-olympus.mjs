@@ -44,7 +44,7 @@ async function main() {
   // Functions the test pages call, beside the template's own.
   const backendFiles = (await readdir(BACKEND_DIR)).map((name) => ({
     from: path.join(BACKEND_DIR, name),
-    to: path.join(appDir, "backend", name),
+    to: path.join(appDir, "olympus", name),
   }));
   const devVarsFile = path.join(appDir, ".dev.vars");
   const background = [];

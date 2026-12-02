@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { olympusQuery } from "@usehercules/olympus/react-query";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/olympus/_generated/api";
 import { useAuth } from "@/hooks/use-auth.ts";
 
 // The private page the app builder is taught to write: the loader fills the

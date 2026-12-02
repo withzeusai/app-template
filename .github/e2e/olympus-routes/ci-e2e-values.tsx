@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Decimal } from "@usehercules/olympus/client";
 import { olympusQuery } from "@usehercules/olympus/react-query";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/olympus/_generated/api";
 
 // A loader's data crosses from the server's render to the browser. This one
 // holds the values plain JSON cannot: a decimal, an int64 and bytes.

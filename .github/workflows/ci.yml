@@ -86,14 +86,18 @@ jobs:
           fi
 
       # The generated backend code is committed, so the app type checks
-      # before codegen. Regenerate it and fail if it changed.
+      # before codegen. Regenerate it and fail if it changed. react-spa-olympus
+      # keeps its functions in backend/ and the code in backend/.olympus/;
+      # tanstack-start-olympus in olympus/ and olympus/_generated/.
       - name: Generate the backend's code
         if: endsWith(matrix.template, '-olympus')
         working-directory: /tmp/app-templates/${{ matrix.template }}
+        env:
+          GENERATED: ${{ matrix.template == 'react-spa-olympus' && 'backend/.olympus' || 'olympus/_generated' }}
         run: |
-          cp -r backend/.olympus "$RUNNER_TEMP/olympus-generated"
+          cp -r "$GENERATED" "$RUNNER_TEMP/olympus-generated"
           pnpm codegen
-          diff -ru "$RUNNER_TEMP/olympus-generated" backend/.olympus
+          diff -ru "$RUNNER_TEMP/olympus-generated" "$GENERATED"
 
       - name: Lint
         working-directory: /tmp/app-templates/${{ matrix.template }}
@@ -121,7 +125,9 @@ jobs:
       - name: Type check the backend
         if: endsWith(matrix.template, '-olympus')
         working-directory: /tmp/app-templates/${{ matrix.template }}
-        run: pnpm exec tsc -p backend/tsconfig.json
+        env:
+          FUNCTIONS: ${{ matrix.template == 'react-spa-olympus' && 'backend' || 'olympus' }}
+        run: pnpm exec tsc -p "$FUNCTIONS/tsconfig.json"
 
       # The Olympus templates' backend tests run on a real olympus-server,
       # which olympus/test starts from the template's @usehercules/olympus-server.

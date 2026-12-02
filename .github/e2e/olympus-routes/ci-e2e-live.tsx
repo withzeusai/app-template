@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { olympusQuery } from "@usehercules/olympus/react-query";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/olympus/_generated/api";
 
 // A query that only runs in the browser, after hydration: it answers only once
 // the Olympus client is allowed to send requests, so it shows whether a

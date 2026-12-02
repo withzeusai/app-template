@@ -1,6 +1,6 @@
 import { olympusTest } from "@usehercules/olympus/test";
 import { describe, expect, it } from "vitest";
-import { api } from "./.olympus/api";
+import { api } from "./_generated/api";
 
 // Hercules sets these on the app's databases; tests set their own.
 const env = {

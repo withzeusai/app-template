@@ -1,4 +1,4 @@
-import { query } from "./.olympus/server";
+import { query } from "./_generated/server";
 
 /**
  * The signed-in user's document in `iam.users`, or `null` when signed out.
