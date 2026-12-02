@@ -19,8 +19,8 @@ const REQUEST_TIMEOUT_MS = 30_000;
 // SSR query integration only runs its per-query code once a query enters the
 // cache. So CI adds this route for the duration of the check: its loader
 // fills the cache with `ensureQueryData` and its component reads the result,
-// the same path an app route that loads Convex data takes. The query has its
-// own `queryFn`, so no Convex backend is needed.
+// the same path an app route that loads the backend's data takes. The query
+// has its own `queryFn`, so no backend is needed.
 const SMOKE_ROUTE_PATH = "/ci-ssr-smoke";
 const SMOKE_ROUTE_FILE = path.join("src", "routes", "ci-ssr-smoke.tsx");
 const SMOKE_MARKER = "ci-ssr-smoke-rendered";
@@ -66,10 +66,13 @@ export const Route = createFileRoute("${CRASH_ROUTE_PATH}")({
 // check was added for.
 const FAILURE_MARKERS = ["Something went wrong", "isDehydrated"];
 
-// `getRouter()` refuses to start in production without a Convex URL. The
-// check needs no backend, so any URL works: nothing on the pages it requests
-// talks to Convex.
+// `getRouter()` refuses to start in production without its backend's address:
+// a Convex URL in tanstack-start, an Olympus URL and database in
+// tanstack-start-olympus. The check needs no backend, so any address works:
+// nothing on the pages it requests talks to one.
 const PLACEHOLDER_CONVEX_URL = "https://ci-ssr-smoke.convex.cloud";
+const PLACEHOLDER_OLYMPUS_URL = "https://ci-ssr-smoke.olympus.invalid";
+const PLACEHOLDER_OLYMPUS_DB = "ci-ssr-smoke";
 
 // `status` is the exact status a page must answer with; without it, any
 // status below 500 passes.
@@ -247,6 +250,8 @@ async function main() {
   const env = {
     ...process.env,
     VITE_CONVEX_URL: process.env.VITE_CONVEX_URL || PLACEHOLDER_CONVEX_URL,
+    VITE_OLYMPUS_URL: process.env.VITE_OLYMPUS_URL || PLACEHOLDER_OLYMPUS_URL,
+    VITE_OLYMPUS_DB: process.env.VITE_OLYMPUS_DB || PLACEHOLDER_OLYMPUS_DB,
   };
   let preview;
 

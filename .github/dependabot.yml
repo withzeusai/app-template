@@ -17,6 +17,7 @@ updates:
       - /react-spa
       - /react-spa-olympus
       - /tanstack-start
+      - /tanstack-start-olympus
     schedule:
       interval: weekly
     open-pull-requests-limit: 10

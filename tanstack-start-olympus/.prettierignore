@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+src/routeTree.gen.ts
+.output
+.tanstack
+dist
+backend/.olympus
