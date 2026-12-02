@@ -3,11 +3,12 @@
 The starting points Hercules scaffolds new apps from. Each top-level directory
 is one complete template:
 
-| Directory            | `templateKind`      | Stack                                                        |
-| -------------------- | ------------------- | ------------------------------------------------------------ |
-| `react-spa/`         | `react-spa`         | Vite and React Router single-page app, Convex, Hercules auth |
-| `react-spa-olympus/` | `react-spa-olympus` | `react-spa` on Olympus instead of Convex                     |
-| `tanstack-start/`    | `tanstack-start`    | TanStack Start on Cloudflare Workers, Convex, Hercules auth  |
+| Directory                 | `templateKind`           | Stack                                                        |
+| ------------------------- | ------------------------ | ------------------------------------------------------------ |
+| `react-spa/`              | `react-spa`              | Vite and React Router single-page app, Convex, Hercules auth |
+| `react-spa-olympus/`      | `react-spa-olympus`      | `react-spa` on Olympus instead of Convex                     |
+| `tanstack-start/`         | `tanstack-start`         | TanStack Start on Cloudflare Workers, Convex, Hercules auth  |
+| `tanstack-start-olympus/` | `tanstack-start-olympus` | `tanstack-start` on Olympus instead of Convex                |
 
 Everything inside a template directory ships to every app made from it.
 Repository tooling lives only in `.github/`.
@@ -30,8 +31,9 @@ bump, an auth fix) can land in one pull request that edits each directory.
 
 `ci.yml` copies each template's tracked files out of the repository and runs
 its install, lint, format check, type checks, build, and tests.
-`tanstack-start` also checks its committed route tree and runs an SSR smoke
-test against a production build. Tests that must not ship to apps live in
+`tanstack-start` and `tanstack-start-olympus` also check their committed route
+tree and run an SSR smoke test against a production build. The Olympus
+templates check their committed generated code (`olympus/_generated/`; `backend/.olympus/` in `react-spa-olympus`) against `pnpm codegen`. Tests that must not ship to apps live in
 `.github/template-tests/<template>/`, and CI copies them into the template
 before its checks.
 
@@ -43,6 +45,15 @@ of it ships to apps. To run it locally, materialize the templates, install
 `tanstack-start`'s and `.github/e2e`'s dependencies, run
 `pnpm exec playwright install chromium` in `.github/e2e`, then
 `node .github/e2e/run.mjs --app-dir <materialized tanstack-start>`.
+
+The `e2e-start-olympus` job does the same for `tanstack-start-olympus`
+against a local `olympus-server`, started from the template's own
+`@usehercules/olympus-server`
+(`node .github/e2e/run-start-olympus.mjs --app-dir <materialized tanstack-start-olympus>`).
+It puts the test user into the database's `iam.users` first, as Hercules does
+before it issues a token, and adds a backend function of its own
+(`.github/e2e/olympus-backend/`) beside the test routes
+(`.github/e2e/olympus-routes/`).
 
 ## Publishing
 
