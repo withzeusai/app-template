@@ -7,7 +7,12 @@ import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 
 /** Every template directory at the repository root. */
-export const templates = ["react-spa", "react-spa-olympus", "tanstack-start"];
+export const templates = [
+  "react-spa",
+  "react-spa-olympus",
+  "tanstack-start",
+  "tanstack-start-olympus",
+];
 
 function containsPath(parent, child) {
   const relative = path.relative(parent, child);

@@ -115,6 +115,32 @@ test("materializes the tanstack-start template as a TanStack Start app", async (
   await assert.rejects(readFile(path.join(root, "src/App.tsx")));
 });
 
+test("materializes the tanstack-start-olympus template as tanstack-start on Olympus", async () => {
+  const root = path.join(outputRoot, "tanstack-start-olympus");
+  const packageJson = await readPackageJson("tanstack-start-olympus");
+
+  assert.equal(packageJson.scripts.build, "vite build");
+  assert.ok(packageJson.dependencies["@tanstack/react-start"]);
+  assert.ok(packageJson.dependencies["@usehercules/auth-tanstack"]);
+  assert.ok(packageJson.dependencies["@usehercules/olympus"]);
+  assert.ok(packageJson.devDependencies["@usehercules/olympus-server"]);
+  assert.equal(packageJson.dependencies["@usehercules/auth"], undefined);
+  // Nothing of Convex's comes along.
+  assert.equal(packageJson.dependencies.convex, undefined);
+  assert.equal(packageJson.dependencies["@convex-dev/react-query"], undefined);
+  assert.equal(packageJson.devDependencies["convex-test"], undefined);
+  await assert.rejects(readFile(path.join(root, "convex/schema.ts")));
+
+  await access(path.join(root, "olympus/schema.ts"));
+  await access(path.join(root, "olympus/olympus.config.ts"));
+  // Generated and committed, so the app type checks before any codegen.
+  await access(path.join(root, "olympus/_generated/api.ts"));
+  // The folders' names before: backend/ and, hidden, backend/.olympus/.
+  await assert.rejects(readFile(path.join(root, "backend/schema.ts")));
+  await access(path.join(root, "src/router.tsx"));
+  await access(path.join(root, "src/routes/__root.tsx"));
+});
+
 test("keeps repository and build-only files out of every template", async () => {
   for (const template of templates) {
     const root = path.join(outputRoot, template);
