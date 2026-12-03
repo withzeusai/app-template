@@ -1,19 +1,20 @@
 import { OlympusHttpClient } from "@usehercules/olympus/client";
 import { getIdTokenAction } from "@usehercules/auth-tanstack";
 
-function olympusAddress(): { url: string; db: string } {
+/** The app's database's own URL; VITE_OLYMPUS_DB only for a local server, which serves databases by name. */
+function olympusAddress(): { url: string; db?: string } {
   const url = import.meta.env.VITE_OLYMPUS_URL;
   const db = import.meta.env.VITE_OLYMPUS_DB;
-  if (!url || !db) {
-    throw new Error("VITE_OLYMPUS_URL or VITE_OLYMPUS_DB is not set.");
+  if (!url) {
+    throw new Error("VITE_OLYMPUS_URL is not set.");
   }
-  return { url, db };
+  return db ? { url, db } : { url };
 }
 
 /** Fresh unauthenticated Olympus client for server functions and server route handlers (loaders already have `context.olympusQueryClient.http`). */
 export function publicOlympusClient(): OlympusHttpClient {
-  const { url, db } = olympusAddress();
-  return new OlympusHttpClient(url, { db });
+  const { url, ...options } = olympusAddress();
+  return new OlympusHttpClient(url, options);
 }
 
 /** Same as {@link publicOlympusClient}, authenticated with the current session's ID token when there is one; never send the token to the client. */
