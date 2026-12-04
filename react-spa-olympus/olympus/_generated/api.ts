@@ -9,7 +9,7 @@ export const api = untypedApi as {
   "users": ModuleFunctions<typeof m_users, "public">;
 };
 
-/** References to every internal function, which only other functions can call. */
+/** References to internal functions, for server-side calls and the authorized /run endpoint. */
 export const internal = untypedApi as {
   "users": ModuleFunctions<typeof m_users, "internal">;
 };

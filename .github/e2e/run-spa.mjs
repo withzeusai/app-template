@@ -15,8 +15,7 @@ import { startOidcProvider, TEST_USER } from "./oidc-provider.mjs";
 // production build, served by `vite preview`, signs in through a mock OpenID
 // provider in the browser and talks to a real olympus-server, started from
 // the app's own @usehercules/olympus-server. The checks pass when, for example, the user's
-// row is never made because the callback's mutation ran before the backend had
-// the token.
+// query ran before the backend had the token.
 //
 // The provider is HTTPS, as Hercules Auth is, so this makes a throwaway CA for
 // it, which the server trusts through SSL_CERT_FILE when it fetches the
@@ -108,6 +107,19 @@ async function main() {
       await run("pnpm", [...cli, "env", "set", name, value], { cwd: appDir });
     }
     await run("pnpm", [...cli, "deploy"], { cwd: appDir });
+
+    // Signing in makes no user: Hercules puts each one into the app's
+    // `iam.users` before it issues them a token, and so does this.
+    const user = {
+      issuer: provider.issuer,
+      subject: TEST_USER.sub,
+      revision: 1,
+      name: TEST_USER.name,
+      email: TEST_USER.email,
+    };
+    await run("pnpm", [...cli, "iam", "put", JSON.stringify(user)], {
+      cwd: appDir,
+    });
 
     const appEnv = {
       ...process.env,

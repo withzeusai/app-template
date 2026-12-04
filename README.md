@@ -33,7 +33,7 @@ bump, an auth fix) can land in one pull request that edits each directory.
 its install, lint, format check, type checks, build, and tests.
 `tanstack-start` and `tanstack-start-olympus` also check their committed route
 tree and run an SSR smoke test against a production build. The Olympus
-templates check their committed generated code (`olympus/_generated/`; `backend/.olympus/` in `react-spa-olympus`) against `pnpm codegen`. Tests that must not ship to apps live in
+templates check their committed generated code (`olympus/_generated/`) against `pnpm codegen`. Tests that must not ship to apps live in
 `.github/template-tests/<template>/`, and CI copies them into the template
 before its checks.
 

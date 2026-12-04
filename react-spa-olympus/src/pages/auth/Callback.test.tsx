@@ -19,7 +19,6 @@ const mocks = vi.hoisted(() => {
   return {
     callback,
     backendAuthenticated: false,
-    updateCurrentUser: vi.fn(),
     userState: undefined as unknown,
   };
 });
@@ -34,7 +33,6 @@ vi.mock("@usehercules/olympus/react", () => ({
     isAuthenticated: mocks.backendAuthenticated,
     isLoading: false,
   }),
-  useMutation: () => mocks.updateCurrentUser,
 }));
 
 function CallbackRoutes(
@@ -58,7 +56,6 @@ beforeEach(() => {
   mocks.userState = undefined;
   vi.mocked(mocks.callback.retry).mockReset().mockResolvedValue(undefined);
   vi.mocked(useAuthCallback).mockClear();
-  mocks.updateCurrentUser.mockReset().mockResolvedValue(null);
 });
 
 describe("AuthCallback", () => {
@@ -126,7 +123,6 @@ describe("AuthCallback", () => {
       expect(screen.getByRole("button", { name: home })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: retry })).toBeInTheDocument();
       expect(screen.queryByText(mocks.callback.error)).not.toBeInTheDocument();
-      expect(mocks.updateCurrentUser).not.toHaveBeenCalled();
       expect(mocks.callback.retry).not.toHaveBeenCalled();
     },
   );
@@ -185,10 +181,9 @@ describe("AuthCallback", () => {
 
     await user.click(screen.getByRole("button", { name: "Zur Startseite" }));
     expect(screen.getByText("App home")).toBeInTheDocument();
-    expect(mocks.updateCurrentUser).not.toHaveBeenCalled();
   });
 
-  it("preserves the backend authentication and sync callbacks", async () => {
+  it("waits for the backend to take the token, and stores nothing", () => {
     const { rerender } = render(
       <CallbackRoutes messages={authCallbackMessages.de} />,
     );
@@ -196,15 +191,14 @@ describe("AuthCallback", () => {
     expect(
       vi.mocked(useAuthCallback).mock.lastCall?.[0]?.isBackendAuthenticated,
     ).toBe(false);
-    expect(mocks.updateCurrentUser).not.toHaveBeenCalled();
 
     mocks.backendAuthenticated = true;
     rerender(<CallbackRoutes messages={authCallbackMessages.de} />);
 
     const options = vi.mocked(useAuthCallback).mock.lastCall?.[0];
     expect(options?.isBackendAuthenticated).toBe(true);
-    await options?.onSync?.();
-    expect(mocks.updateCurrentUser).toHaveBeenCalledExactlyOnceWith();
+    // Hercules puts the user into `iam.users` before it issues the token.
+    expect(options?.onSync).toBeUndefined();
   });
 
   it.each(["onSuccess", "onNoAuthParams"] as const)(
@@ -215,7 +209,6 @@ describe("AuthCallback", () => {
       act(() => vi.mocked(useAuthCallback).mock.lastCall?.[0]?.[callback]?.());
 
       expect(screen.getByText("App home")).toBeInTheDocument();
-      expect(mocks.updateCurrentUser).not.toHaveBeenCalled();
       expect(mocks.callback.retry).not.toHaveBeenCalled();
     },
   );

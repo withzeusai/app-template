@@ -21,7 +21,7 @@
     "strict": true,
 
     "paths": {
-      "@/backend/*": ["./backend/*"],
+      "@/olympus/*": ["./olympus/*"],
       "@/*": ["./src/*"]
     }
   },
