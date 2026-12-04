@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 // Unit-test config for this app. Two projects run in one command:
 //   - "olympus"  the functions in olympus/, run on a real olympus-server through
-//                olympus/test: each test deploys olympus/ to a new database
+//                @usehercules/olympus-cli/test: each test deploys olympus/ to a new database
 //   - "frontend" React components and logic, run in jsdom via Testing Library
 //
 // Keep tests hermetic: the olympus tests' server is local and started for the run;
@@ -28,7 +28,7 @@ export default defineConfig({
           name: "olympus",
           environment: "node",
           include: ["olympus/**/*.test.{ts,js}"],
-          globalSetup: ["@usehercules/olympus/test/setup"],
+          globalSetup: ["@usehercules/olympus-cli/test/setup"],
         },
       },
       {

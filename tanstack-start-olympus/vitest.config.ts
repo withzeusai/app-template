@@ -6,4 +6,5 @@ import { defineVitestConfig } from "@usehercules/vite-tanstack/vitest";
 export default defineVitestConfig({
   convexDir: false,
   olympusDir: "olympus",
+  olympus: { globalSetup: ["@usehercules/olympus-cli/test/setup"] },
 });

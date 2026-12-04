@@ -11,10 +11,14 @@ import {
   type QueryContext as GenericQueryContext,
   type DefineAction,
   type ActionContext as GenericActionContext,
+  type DefineHttpAction,
+  type DefineHttpRouter,
   type EnvOf,
   defineAction,
   defineMutation,
   defineQuery,
+  httpAction as defineHttpAction,
+  httpRouter as defineHttpRouter,
   untypedEnv,
 } from "@usehercules/olympus/server";
 import type schema from "../schema";
@@ -34,5 +38,7 @@ export type ActionContext = GenericActionContext<DataModel>;
 export const query = defineQuery as DefineQuery<DataModel>;
 export const mutation = defineMutation as DefineMutation<DataModel>;
 export const action = defineAction as DefineAction<DataModel>;
+export const httpAction = defineHttpAction as DefineHttpAction<DataModel>;
+export const httpRouter = defineHttpRouter as DefineHttpRouter<DataModel>;
 export const env = untypedEnv as Env;
 export { AccessError, OlympusError, t } from "@usehercules/olympus/server";
