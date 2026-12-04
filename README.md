@@ -74,3 +74,54 @@ On every push to `main`, `package-and-upload.yml` uploads each template to the
 2. Add it to `templates` in `.github/scripts/materialize-templates.mjs`.
 3. Add it to the `check` matrix in `.github/workflows/ci.yml`.
 4. Add its directory to the npm entry in `.github/dependabot.yml`.
+
+## Internal Olympus permissions pilot
+
+Generate a separate `react-spa-olympus/` directory for an internal app with
+platform-provisioned users and organization permissions. Use an unused output
+path. For a compatible published SDK and server, pin their exact release:
+
+```sh
+node .github/scripts/materialize-permissions-pilot.mjs \
+  --output "$PILOT_DIR/react-spa-olympus" --release "$OLYMPUS_VERSION"
+```
+
+For an unreleased build, pack the built Olympus SDK and values packages with
+`pnpm pack` in their package directories. Supply the two tarballs instead of a
+release. The generator copies them into the app and writes a lockfile.
+
+```sh
+node .github/scripts/materialize-permissions-pilot.mjs \
+  --output "$PILOT_DIR/react-spa-olympus" --sdk "$SDK_TGZ" --values "$VALUES_TGZ"
+node .github/scripts/check-permissions-pilot.mjs \
+  --app "$PILOT_DIR/react-spa-olympus" --server "$OLYMPUS_SERVER_BINARY"
+```
+
+The acceptance check runs a local issuer and development server. It signs app
+and settings requests, enables and revokes workspace consent, and verifies
+that a new org’s creator receives a direct owner grant. It switches organizations,
+runs an access report, revokes access during suspension and recovers a disabled
+org. It then deploys a permission split and verifies that one org can approve its
+replacement grants while another keeps using the original permission.
+Set `OLYMPUS_PILOT_POSTGRES_URL` to a disposable database to run the same
+check on PostgreSQL. It defaults to a temporary SQLite database.
+For the generated app's own tests with an unreleased server, run the matching
+binary on loopback with `--dev` and set `OLYMPUS_TEST_URL` to its URL.
+
+The multi-tenant pilot opens a user’s sole organization automatically. A user
+with multiple organizations can switch between them from the dashboard. Both
+direct and group grants count. A new user can sign up with Hercules before
+they belong to any organization.
+
+The pilot catalog opts into self-service organization creation. Workspace
+consent starts off. If a workspace owner enables creation in Hercules settings,
+signed-in app users can create an organization and receive its direct owner
+grant. Turning consent off hides the form and blocks new creation requests
+from app users. Existing grants still apply.
+
+For a hosted pilot, commit the generated directory at `react-spa-olympus/`
+on a dedicated template branch. Select that branch and a compatible Olympus
+cell in internal app creation. The pilot requires the Hercules auth backend
+that provisions users in both mapped app databases before issuing their
+tokens. A workspace owner can also create an organization and assign its
+first owner directly through Hercules settings.
