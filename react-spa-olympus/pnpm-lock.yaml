@@ -22,14 +22,14 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(@types/react@19.3.0)(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.104.4
-        version: 5.106.0(@types/react@19.3.0)(react@19.3.1)
+        specifier: ^5.108.4
+        version: 5.108.4(@types/react@19.3.0)(react@19.3.1)
       '@usehercules/auth':
         specifier: ^1.3.0
         version: 1.3.0(convex@1.49.0(react@19.3.1))(react@19.3.1)
       '@usehercules/olympus':
         specifier: ^0.0.4
-        version: 0.0.4(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        version: 0.0.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -135,7 +135,7 @@ importers:
         version: 1.0.41(@typescript-eslint/parser@8.72.1(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3)
       '@usehercules/olympus-cli':
         specifier: ^0.0.4
-        version: 0.0.4(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.4)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
+        version: 0.0.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.4)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
       '@usehercules/olympus-server':
         specifier: ^0.0.4
         version: 0.0.4
@@ -1747,11 +1747,11 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/query-core@5.106.0':
-    resolution: {integrity: sha512-3GuqVrhCG0bBfmLt4AU0SIm8UuZ1rzeRjDiQBnYuzW3lkri1RdawWN73jZYvB4kC8WyDUoDgBx3kyO3TbNH/6Q==}
+  '@tanstack/query-core@5.108.4':
+    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
 
-  '@tanstack/react-query@5.106.0':
-    resolution: {integrity: sha512-OuP/ST9dEMBwHhisE5A/bBSWMhMmB/xKPfeZ2U0Wy8W/txb9QiGd7iXhxJPQ7jGbfcKlV13sJUHip9Nki54yyg==}
+  '@tanstack/react-query@5.108.4':
+    resolution: {integrity: sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -4667,11 +4667,11 @@ snapshots:
       tailwindcss: 4.3.4
       vite: 8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)
 
-  '@tanstack/query-core@5.106.0': {}
+  '@tanstack/query-core@5.108.4': {}
 
-  '@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1)':
+  '@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.106.0
+      '@tanstack/query-core': 5.108.4
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.0
@@ -4879,9 +4879,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@usehercules/olympus-cli@0.0.4(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.4)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
+  '@usehercules/olympus-cli@0.0.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.4)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
     dependencies:
-      '@usehercules/olympus': 0.0.4(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@usehercules/olympus': 0.0.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       '@usehercules/olympus-values': 0.0.4
       readable-stream: 4.8.0
       rolldown: 1.2.16
@@ -4909,11 +4909,11 @@ snapshots:
 
   '@usehercules/olympus-values@0.0.4': {}
 
-  '@usehercules/olympus@0.0.4(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@usehercules/olympus@0.0.4(@tanstack/react-query@5.108.4(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@usehercules/olympus-values': 0.0.4
     optionalDependencies:
-      '@tanstack/react-query': 5.106.0(@types/react@19.3.0)(react@19.3.1)
+      '@tanstack/react-query': 5.108.4(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
 
   '@usehercules/vite@1.2.5(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))':
