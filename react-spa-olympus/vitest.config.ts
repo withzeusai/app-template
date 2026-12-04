@@ -3,17 +3,17 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 // Unit-test config for this app. Two projects run in one command:
-//   - "backend"  backend functions, run on a real olympus-server through
-//                olympus/test: each test deploys backend/ to a new database
+//   - "olympus"  the functions in olympus/, run on a real olympus-server through
+//                olympus/test: each test deploys olympus/ to a new database
 //   - "frontend" React components and logic, run in jsdom via Testing Library
 //
-// Keep tests hermetic: the backend tests' server is local and started for the run;
+// Keep tests hermetic: the olympus tests' server is local and started for the run;
 // use mocks instead of real deployments, network calls, or environment-dependent
 // behavior.
 export default defineConfig({
   resolve: {
     alias: {
-      "@/backend": path.resolve(import.meta.dirname, "./backend"),
+      "@/olympus": path.resolve(import.meta.dirname, "./olympus"),
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
@@ -25,9 +25,9 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "backend",
+          name: "olympus",
           environment: "node",
-          include: ["backend/**/*.test.{ts,js}"],
+          include: ["olympus/**/*.test.{ts,js}"],
           globalSetup: ["@usehercules/olympus/test/setup"],
         },
       },

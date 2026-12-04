@@ -1,5 +1,5 @@
 import { useOlympusAuth, useQuery } from "@usehercules/olympus/react";
-import { api } from "@/backend/.olympus/api";
+import { api } from "@/olympus/_generated/api";
 import { SignInButton } from "@/components/ui/signin.tsx";
 
 // The private page the app builder is taught to write: gated on whether the

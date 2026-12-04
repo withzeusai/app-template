@@ -21,8 +21,8 @@ export async function checkPilotSplit({
   beacon,
   group,
 }) {
-  const dir = path.join(temp, "backend");
-  await cp(path.join(app, "backend"), dir, { recursive: true });
+  const dir = path.join(temp, "olympus");
+  await cp(path.join(app, "olympus"), dir, { recursive: true });
   await symlink(
     path.join(app, "node_modules"),
     path.join(temp, "node_modules"),

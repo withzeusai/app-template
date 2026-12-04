@@ -17,7 +17,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), hercules()],
   resolve: {
     alias: {
-      "@/backend": path.resolve(import.meta.dirname, "./backend"),
+      "@/olympus": path.resolve(import.meta.dirname, "./olympus"),
       "@": path.resolve(import.meta.dirname, "./src"),
     },
     dedupe: [

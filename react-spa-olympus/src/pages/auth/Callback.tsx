@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, useAuthCallback } from "@usehercules/auth/react";
 import { useOlympusAuth } from "@usehercules/olympus/react";
-import { useSyncCurrentUser } from "./use-sync-current-user";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import {
@@ -26,8 +25,10 @@ export default function AuthCallback({
 }: AuthCallbackProps): React.JSX.Element {
   const navigate = useNavigate();
   const { user } = useAuth();
+  // Nothing to store: Hercules has already put the user into the app's
+  // `iam.users`, which `ctx.auth.user()` reads. The callback still waits for
+  // Olympus to take the token, so the page it returns to runs as the user.
   const { isAuthenticated: isBackendAuthenticated } = useOlympusAuth();
-  const onSync = useSyncCurrentUser();
 
   const navigateHome = useCallback(
     () => navigate("/", { replace: true }),
@@ -44,7 +45,6 @@ export default function AuthCallback({
 
   const { status, error, retry } = useAuthCallback({
     isBackendAuthenticated,
-    onSync,
     onSuccess: navigateBack,
     onNoAuthParams: navigateHome,
   });

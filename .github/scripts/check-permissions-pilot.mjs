@@ -121,14 +121,14 @@ try {
   assert.ok(ready, "development server must answer before deploying");
   process.env.OLYMPUS_TEST_URL = url;
   const backend = await olympusTest({
-    dir: path.join(app, "backend"),
+    dir: path.join(app, "olympus"),
     env: {
       HERCULES_OIDC_AUTHORITY: origin,
       HERCULES_OIDC_CLIENT_ID: "app",
       HERCULES_API_KEY: "test",
     },
   });
-  const endpoint = url + "/api/db/" + backend.db;
+  const endpoint = url + "/v1/databases/" + backend.db;
   async function request(route, bearer, body) {
     const response = await fetch(endpoint + route, {
       method: body === undefined ? "GET" : "POST",
@@ -166,7 +166,7 @@ try {
   const appCall = async (subject, kind, fn, args = {}, organization) =>
     (
       await request(
-        "/" + kind,
+        "/functions:" + kind,
         token(subject, "app"),
         JSON.stringify({ path: fn, args, organization }),
       )

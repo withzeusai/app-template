@@ -32,9 +32,9 @@ const output = path.resolve(values.output);
 await mkdir(output); // A user's existing directory must never be replaced.
 await copyTrackedTemplate(repo, "react-spa-olympus", output);
 for (const file of [
-  "backend/users.ts",
-  "backend/users.test.ts",
-  "backend/.olympus",
+  "olympus/users.ts",
+  "olympus/users.test.ts",
+  "olympus/_generated",
 ]) {
   await rm(path.join(output, file), { recursive: true });
 }
@@ -46,13 +46,6 @@ await copyTrackedTemplate(
 const manifest = JSON.parse(
   await readFile(path.join(output, "package.json"), "utf8"),
 );
-manifest.scripts.backend = "olympus dev --dir backend";
-manifest.scripts.codegen = "olympus codegen --dir backend";
-for (const name of [".prettierignore", "eslint.config.mjs"]) {
-  const file = path.join(output, name);
-  const content = await readFile(file, "utf8");
-  await writeFile(file, content.replaceAll(".olympus", "_generated"));
-}
 if (local) {
   await mkdir(path.join(output, "vendor"));
   for (const name of ["sdk", "values"]) {
@@ -84,4 +77,4 @@ const run = (...args) =>
   execFileSync("pnpm", args, { cwd: output, stdio: "inherit" });
 run("install", "--no-frozen-lockfile");
 run("codegen");
-run("exec", "tsc", "--noEmit", "-p", "backend");
+run("exec", "tsc", "--noEmit", "-p", "olympus");

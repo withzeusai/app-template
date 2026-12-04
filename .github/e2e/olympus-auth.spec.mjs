@@ -49,12 +49,11 @@ function recordErrors(page) {
 async function signIn(page) {
   await page.goto("/ci-e2e");
   await page.getByTestId("sign-in").click();
-  // Through the provider and /auth/callback, which stores the user's row,
-  // and back.
+  // Through the provider and /auth/callback, and back.
   await page.waitForURL((url) => url.pathname === "/ci-e2e");
 }
 
-test("signing in stores the user's row, and their queries run as them", async ({
+test("signing in shows the user's document, and their queries run as them", async ({
   page,
 }) => {
   const messages = recordOlympusMessages(page);
@@ -62,13 +61,13 @@ test("signing in stores the user's row, and their queries run as them", async ({
   await signIn(page);
   await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
 
-  // The callback's mutation went after the token, so it ran as the user.
+  // The token went before the page's query, so it ran as the user.
   const order = messages.join(", ");
   const authenticated = messages.indexOf("sent:Authenticate(token)");
   expect.soft(authenticated, order).not.toBe(-1);
   expect
     .soft(authenticated, order)
-    .toBeLessThan(messages.indexOf("sent:Mutation"));
+    .toBeLessThan(messages.lastIndexOf("sent:Subscribe"));
   expect.soft(errors).toEqual([]);
 
   // A full reload keeps the session, and sends the token before the query.
