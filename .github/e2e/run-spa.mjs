@@ -91,7 +91,7 @@ async function main() {
     background.push(server);
     await waitFor(server, "answer", async () => {
       try {
-        return (await fetch(`${SERVER_URL}/api/health`)).ok;
+        return (await fetch(`${SERVER_URL}/v1/health`)).ok;
       } catch {
         return false;
       }
