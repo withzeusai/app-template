@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** The Olympus server, such as `https://cell.example.com`. */
+  /** The app's database's own URL, such as `https://<db>.olympus-use1.hercules.cloud`, or a local server's. */
   readonly VITE_OLYMPUS_URL?: string;
-  /** The app's database on it. */
+  /** The database, on a local server only, which serves databases by name. */
   readonly VITE_OLYMPUS_DB?: string;
 }

@@ -9,7 +9,8 @@ import {
   type MutationContext as GenericMutationContext,
   type DefineQuery,
   type QueryContext as GenericQueryContext,
-  type ActionContext,
+  type DefineAction,
+  type ActionContext as GenericActionContext,
   type EnvOf,
   defineAction,
   defineMutation,
@@ -28,10 +29,10 @@ export type Doc<T extends TableNames> = DataModel[T]["document"];
 export type Id<T extends TableNames> = DocumentId<T>;
 export type QueryContext = GenericQueryContext<DataModel>;
 export type MutationContext = GenericMutationContext<DataModel>;
-export type { ActionContext };
+export type ActionContext = GenericActionContext<DataModel>;
 
 export const query = defineQuery as DefineQuery<DataModel>;
 export const mutation = defineMutation as DefineMutation<DataModel>;
-export const action = defineAction;
+export const action = defineAction as DefineAction<DataModel>;
 export const env = untypedEnv as Env;
-export { OlympusError, t } from "@usehercules/olympus/server";
+export { AccessError, OlympusError, t } from "@usehercules/olympus/server";

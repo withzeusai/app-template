@@ -18,22 +18,28 @@ function missingQueryFn({ queryKey }: QueryFunctionContext): never {
 
 export function getRouter() {
   const OLYMPUS_URL = import.meta.env.VITE_OLYMPUS_URL;
-  const OLYMPUS_DB = import.meta.env.VITE_OLYMPUS_DB;
-  if (!OLYMPUS_URL || !OLYMPUS_DB) {
+  // The app's database's own URL. A local server (`olympus dev`) serves databases by
+  // name instead: `app`, unless VITE_OLYMPUS_DB names another.
+  const OLYMPUS_DB =
+    import.meta.env.VITE_OLYMPUS_DB ?? (OLYMPUS_URL ? undefined : "app");
+  if (!OLYMPUS_URL) {
     if (import.meta.env.PROD) {
       throw new Error(
-        "VITE_OLYMPUS_URL or VITE_OLYMPUS_DB is not set: the Olympus client cannot connect.",
+        "VITE_OLYMPUS_URL is not set: the Olympus client cannot connect.",
       );
     }
     console.warn(
-      "VITE_OLYMPUS_URL or VITE_OLYMPUS_DB is not set; Olympus queries will fail until both are configured.",
+      "VITE_OLYMPUS_URL is not set; using a local Olympus server at http://127.0.0.1:3210.",
     );
   }
 
   // Hold requests until auth settles so SSR'd queries never run signed out.
   const olympusQueryClient = new OlympusQueryClient(
     OLYMPUS_URL ?? "http://127.0.0.1:3210",
-    { db: OLYMPUS_DB ?? "app", expectAuth: true },
+    {
+      ...(OLYMPUS_DB ? { db: OLYMPUS_DB } : {}),
+      expectAuth: true,
+    },
   );
   const queryClient = new QueryClient({
     defaultOptions: {

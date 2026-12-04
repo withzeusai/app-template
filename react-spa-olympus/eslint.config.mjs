@@ -8,7 +8,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", "**/.olympus/*"]),
+  globalIgnores(["dist", "**/_generated/*"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
