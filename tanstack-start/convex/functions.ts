@@ -2,14 +2,17 @@ import type {
   ArgsArrayForOptionalValidator,
   ArgsArrayToObject,
   DefaultArgsForOptionalValidator,
-  PropertyValidators,
   RegisteredAction,
   RegisteredMutation,
   RegisteredQuery,
   ReturnValueForOptionalValidator,
   UserIdentity,
 } from "convex/server";
-import { ConvexError, type GenericValidator } from "convex/values";
+import {
+  ConvexError,
+  type GenericValidator,
+  type PropertyValidators,
+} from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import {
   action,
