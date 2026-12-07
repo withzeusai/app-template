@@ -77,7 +77,7 @@ test("authedMutation rejects a caller who is not signed in", async () => {
   const call = t.mutation(renameRef, { name: "Eve" });
 
   await expect(call).rejects.toThrow(/UNAUTHENTICATED/);
-  const user = await t.run(async (ctx) => await ctx.db.get(userId));
+  const user = await t.run(async (ctx) => await ctx.db.get("users", userId));
   expect(user?.name).toBe("Ada");
 });
 
@@ -87,7 +87,7 @@ test("authedMutation writes as the signed-in user", async () => {
   const id = await signedIn.mutation(renameRef, { name: "Grace" });
 
   expect(id).toBe(userId);
-  const user = await t.run(async (ctx) => await ctx.db.get(userId));
+  const user = await t.run(async (ctx) => await ctx.db.get("users", userId));
   expect(user?.name).toBe("Grace");
 });
 

@@ -14,7 +14,7 @@ export const whoAmI = authedQuery({
 export const rename = authedMutation({
   args: { name: v.string() },
   handler: async (ctx, args) => {
-    await ctx.db.patch(ctx.user._id, { name: args.name });
+    await ctx.db.patch("users", ctx.user._id, { name: args.name });
     return ctx.user._id;
   },
 });
