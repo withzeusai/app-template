@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as functions from "../functions.js";
 import type * as hercules from "../hercules.js";
 import type * as users from "../users.js";
 
@@ -18,6 +19,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  functions: typeof functions;
   hercules: typeof hercules;
   users: typeof users;
 }>;
