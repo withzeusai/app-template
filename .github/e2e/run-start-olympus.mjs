@@ -87,7 +87,7 @@ async function main() {
     background.push(server);
     await waitFor(server, "answer", async () => {
       try {
-        return (await fetch(`${SERVER_URL}/api/health`)).ok;
+        return (await fetch(`${SERVER_URL}/v1/health`)).ok;
       } catch {
         return false;
       }
@@ -172,7 +172,7 @@ async function main() {
             E2E_USER_EMAIL: TEST_USER.email,
             E2E_USER_NAME: TEST_USER.name,
             // For the test that changes the user as Hercules would.
-            E2E_USERS_URL: `${SERVER_URL}/api/db/${DB}/iam/users`,
+            E2E_USERS_URL: `${SERVER_URL}/v1/databases/${DB}/iam/users`,
             E2E_USER: JSON.stringify(user),
             E2E_SPECS: "start-olympus-*.spec.mjs",
           },

@@ -24,10 +24,10 @@ const app = path.resolve(values.app);
 const serverBinary = path.resolve(values.server);
 const requireApp = createRequire(path.join(app, "package.json"));
 const { olympusTest } = await import(
-  pathToFileURL(requireApp.resolve("@usehercules/olympus/test"))
+  pathToFileURL(requireApp.resolve("@usehercules/olympus-cli/test"))
 );
 const build = await import(
-  pathToFileURL(requireApp.resolve("@usehercules/olympus/build"))
+  pathToFileURL(requireApp.resolve("@usehercules/olympus-cli"))
 );
 const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 const jwk = {

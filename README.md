@@ -79,20 +79,20 @@ On every push to `main`, `package-and-upload.yml` uploads each template to the
 
 Generate a separate `react-spa-olympus/` directory for an internal app with
 platform-provisioned users and organization permissions. Use an unused output
-path. For a compatible published SDK and server, pin their exact release:
+path. For a compatible published SDK, CLI and server, pin their exact release:
 
 ```sh
 node .github/scripts/materialize-permissions-pilot.mjs \
   --output "$PILOT_DIR/react-spa-olympus" --release "$OLYMPUS_VERSION"
 ```
 
-For an unreleased build, pack the built Olympus SDK and values packages with
-`pnpm pack` in their package directories. Supply the two tarballs instead of a
-release. The generator copies them into the app and writes a lockfile.
+For an unreleased build, pack the built Olympus SDK, CLI and values packages with
+`pnpm pack` in their package directories. The generator copies all three tarballs
+into the app and writes a lockfile.
 
 ```sh
 node .github/scripts/materialize-permissions-pilot.mjs \
-  --output "$PILOT_DIR/react-spa-olympus" --sdk "$SDK_TGZ" --values "$VALUES_TGZ"
+  --output "$PILOT_DIR/react-spa-olympus" --sdk "$SDK_TGZ" --cli "$CLI_TGZ" --values "$VALUES_TGZ"
 node .github/scripts/check-permissions-pilot.mjs \
   --app "$PILOT_DIR/react-spa-olympus" --server "$OLYMPUS_SERVER_BINARY"
 ```

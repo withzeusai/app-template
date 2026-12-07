@@ -11,20 +11,21 @@ const { values } = parseArgs({
     output: { type: "string" },
     release: { type: "string" },
     sdk: { type: "string" },
+    cli: { type: "string" },
     values: { type: "string" },
   },
 });
-const local = !!values.sdk && !!values.values;
+const packages = ["sdk", "cli", "values"];
+const local = packages.every((name) => values[name]);
 if (
   !values.output ||
   (values.release
-    ? values.sdk ||
-      values.values ||
+    ? packages.some((name) => values[name]) ||
       !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(values.release)
     : !local)
 ) {
   throw new Error(
-    "Use --output <new app directory> with --release <exact Olympus version> or --sdk <packed SDK> --values <packed values>.",
+    "Use --output <new app directory> with --release <exact Olympus version> or --sdk <packed SDK> --cli <packed CLI> --values <packed values>.",
   );
 }
 const repo = fileURLToPath(new URL("../..", import.meta.url));
@@ -48,11 +49,12 @@ const manifest = JSON.parse(
 );
 if (local) {
   await mkdir(path.join(output, "vendor"));
-  for (const name of ["sdk", "values"]) {
+  for (const name of packages) {
     await copyFile(values[name], path.join(output, "vendor", name + ".tgz"));
   }
   manifest.dependencies["@usehercules/olympus"] = "file:vendor/sdk.tgz";
-  // The packed SDK's values dependency must resolve to the matching local build.
+  manifest.devDependencies["@usehercules/olympus-cli"] = "file:vendor/cli.tgz";
+  // The CLI depends on the SDK, and both packages depend on values.
   const workspace = path.join(output, "pnpm-workspace.yaml");
   const config = await readFile(workspace, "utf8");
   if (!config.includes("\noverrides:\n"))
@@ -61,12 +63,13 @@ if (local) {
     workspace,
     config.replace(
       "\noverrides:\n",
-      '\noverrides:\n  "@usehercules/olympus-values": "file:vendor/values.tgz"\n',
+      '\noverrides:\n  "@usehercules/olympus": "file:vendor/sdk.tgz"\n  "@usehercules/olympus-values": "file:vendor/values.tgz"\n',
     ),
   );
   delete manifest.devDependencies["@usehercules/olympus-server"];
 } else {
   manifest.dependencies["@usehercules/olympus"] = values.release;
+  manifest.devDependencies["@usehercules/olympus-cli"] = values.release;
   manifest.devDependencies["@usehercules/olympus-server"] = values.release;
 }
 await writeFile(

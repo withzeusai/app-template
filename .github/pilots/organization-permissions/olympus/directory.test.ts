@@ -1,4 +1,4 @@
-import { olympusTest } from "@usehercules/olympus/test";
+import { olympusTest } from "@usehercules/olympus-cli/test";
 import { expect, it } from "vitest";
 import { api } from "./_generated/api";
 
