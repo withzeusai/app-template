@@ -1,7 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
-import { getFunctionPath, type FunctionRef } from "@usehercules/olympus/client";
+import {
+  getFunctionPath,
+  type FunctionRef,
+  type FunctionResult,
+} from "@usehercules/olympus/client";
+import type { api } from "@/olympus/_generated/api";
 import Index from "./Index";
 
 const client = vi.hoisted(() => {
@@ -30,6 +35,10 @@ type Page = { items: (typeof atlas)[]; cursor: string | null };
 const pages = new Map<string | null, Page>();
 const loadingScopes = new Set<string>();
 const auth = { isLoading: false, isAuthenticated: true };
+const reportAccess = vi.fn(() => ({
+  view: true,
+  run: client.organization === "atlas",
+}));
 const profile = { iss: "issuer", sub: "sam" };
 const signin = vi.fn();
 const signinRedirect = vi.fn();
@@ -39,6 +48,7 @@ const createOrganization =
     (args: { name: string; requestId: string }) => Promise<typeof createResult>
   >();
 let creationPolicy: { items: { allowed: boolean }[]; cursor: null } | undefined;
+let grantSources: FunctionResult<typeof api.directory.sources> | undefined;
 const directory = {
   canViewGroup: vi.fn((org?: string) => org === "atlas"),
   group: vi.fn((args?: { org?: string; group?: string }) => {
@@ -58,6 +68,8 @@ beforeEach(() => {
   signinRedirect.mockReset();
   createOrganization.mockReset();
   creationPolicy = { items: [{ allowed: false }], cursor: null };
+  grantSources = undefined;
+  reportAccess.mockReset();
   pages.clear();
   loadingScopes.clear();
   pages.set(null, { items: [], cursor: "first-grant" });
@@ -100,7 +112,7 @@ vi.mock("@usehercules/olympus/react", () => ({
           return undefined;
         return pages.get(args?.cursor ?? null);
       case "reports:access":
-        return { view: true, run: client.organization === "atlas" };
+        return reportAccess();
       case "reports:recent":
         return [
           {
@@ -111,6 +123,7 @@ vi.mock("@usehercules/olympus/react", () => ({
           },
         ];
       case "directory:sources":
+        if (grantSources) return grantSources;
         return {
           items: [
             {
@@ -364,6 +377,61 @@ it("stops reading a group's owner when permission to view it is revoked", async 
     screen.queryByRole("button", { name: "View group owner" }),
   ).not.toBeInTheDocument();
   expect(directory.group).not.toHaveBeenCalled();
+});
+
+it("shows direct and group grants for individual records when organization-wide access is denied", () => {
+  pages.set(null, { items: [atlas], cursor: null });
+  reportAccess.mockReturnValue({ view: false, run: false });
+  const grant = {
+    permission: "reports.read",
+    associatedRecordTableName: "reports",
+    associatedRecordId: "report-a",
+  };
+  grantSources = {
+    items: [
+      {
+        kind: "user",
+        id: "sam",
+        permissions: [],
+        associatedPermissions: [grant],
+      },
+      {
+        kind: "group",
+        id: "editors",
+        name: "Editors",
+        canViewGroup: false,
+        permissions: [],
+        associatedPermissions: [
+          {
+            ...grant,
+            permission: "reports.run",
+            associatedRecordId: "report-b",
+          },
+        ],
+      },
+    ],
+    cursor: null,
+  };
+
+  const { rerender } = render(<Index />);
+  expect(
+    screen.getByText("Direct grants: reports.read (reports: report-a)"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("Editors: reports.run (reports: report-b)"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/atlas-reporter/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Run access report" }),
+  ).not.toBeInTheDocument();
+
+  grantSources.items[1].permissions = ["reports.read"];
+  reportAccess.mockReturnValue({ view: true, run: false });
+  rerender(<Index />);
+  expect(
+    screen.getByText("Editors: reports.read, reports.run (reports: report-b)"),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/atlas-reporter/)).toBeInTheDocument();
 });
 
 it("clears the scope on sign-out and loads the next account's grants after authentication", async () => {

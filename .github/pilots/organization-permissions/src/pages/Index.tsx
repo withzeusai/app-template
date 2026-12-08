@@ -147,7 +147,14 @@ function OrganizationAccess({ org }: { org: string }) {
         {page.items.map((source) => (
           <li key={source.id}>
             {source.kind === "user" ? "Direct grants" : source.name}:{" "}
-            {source.permissions.join(", ")}
+            {source.permissions
+              .concat(
+                (source.associatedPermissions ?? []).map(
+                  (grant) =>
+                    `${grant.permission} (${grant.associatedRecordTableName}: ${grant.associatedRecordId})`,
+                ),
+              )
+              .join(", ")}
             {source.kind === "group" && source.canViewGroup && (
               <>
                 <Button variant="link" onClick={() => setGroup(source.id)}>
