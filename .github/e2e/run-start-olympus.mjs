@@ -77,7 +77,7 @@ async function main() {
         "--addr",
         SERVER_ADDR,
         "--store",
-        `sqlite:${path.join(workDir, "e2e.sqlite")}`,
+        `lsm://${path.join(workDir, "e2e-store")}`,
       ],
       {
         cwd: appDir,
@@ -105,7 +105,7 @@ async function main() {
     await run("pnpm", [...cli, "deploy"], { cwd: appDir });
 
     // Signing in makes no user: Hercules puts each one into the app's
-    // `iam.users` before it issues them a token, and so does this.
+    // `auth.users` before it issues them a token, and so does this.
     const user = {
       issuer: provider.issuer,
       subject: TEST_USER.sub,
@@ -113,7 +113,7 @@ async function main() {
       name: TEST_USER.name,
       email: TEST_USER.email,
     };
-    await run("pnpm", [...cli, "iam", "put", JSON.stringify(user)], {
+    await run("pnpm", [...cli, "auth", "put", JSON.stringify(user)], {
       cwd: appDir,
     });
 
@@ -172,7 +172,7 @@ async function main() {
             E2E_USER_EMAIL: TEST_USER.email,
             E2E_USER_NAME: TEST_USER.name,
             // For the test that changes the user as Hercules would.
-            E2E_USERS_URL: `${SERVER_URL}/v1/databases/${DB}/iam/users`,
+            E2E_USERS_URL: `${SERVER_URL}/v1/databases/${DB}/auth/users`,
             E2E_USER: JSON.stringify(user),
             E2E_SPECS: "start-olympus-*.spec.mjs",
           },

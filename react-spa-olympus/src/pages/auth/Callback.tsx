@@ -26,7 +26,7 @@ export default function AuthCallback({
   const navigate = useNavigate();
   const { user } = useAuth();
   // Nothing to store: Hercules has already put the user into the app's
-  // `iam.users`, which `ctx.auth.user()` reads. The callback still waits for
+  // `auth.users`, which `ctx.auth.user()` reads. The callback still waits for
   // Olympus to take the token, so the page it returns to runs as the user.
   const { isAuthenticated: isBackendAuthenticated } = useOlympusAuth();
 
