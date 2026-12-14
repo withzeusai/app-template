@@ -28,8 +28,8 @@ importers:
         specifier: ^1.3.0
         version: 1.3.0(convex@1.49.0(react@19.3.1))(react@19.3.1)
       '@usehercules/olympus':
-        specifier: ^0.0.7
-        version: 0.0.7(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        specifier: ^0.1.0
+        version: 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -134,11 +134,11 @@ importers:
         specifier: ^1.0.41
         version: 1.0.41(@typescript-eslint/parser@8.72.1(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3)
       '@usehercules/olympus-cli':
-        specifier: ^0.0.7
-        version: 0.0.7(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.7)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
+        specifier: ^0.1.0
+        version: 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.1.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
       '@usehercules/olympus-server':
-        specifier: ^0.0.7
-        version: 0.0.7
+        specifier: ^0.1.0
+        version: 0.1.0
       '@usehercules/vite':
         specifier: ^1.2.5
         version: 1.2.5(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
@@ -1929,8 +1929,8 @@ packages:
       eslint: '>=9.0.0'
       typescript: '>=4.0.0'
 
-  '@usehercules/olympus-cli@0.0.7':
-    resolution: {integrity: sha512-cmyHlUWVusOBW4JH0Kdss5eIItxYyzceB0tIBDS13zv8I7dkfFr/f1i8/j9/FGeQ7BCtyzqfOEthYK+js6AXLQ==}
+  '@usehercules/olympus-cli@0.1.0':
+    resolution: {integrity: sha512-Wxk9x5fkcrn1us9Vby2WkTrnzP/PQBX5Iw7OEfizvRL5Ym7Xuwf/t5/QfN/93QEuowkF+KTqTza5kDFBHoiczw==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -1942,33 +1942,33 @@ packages:
       vitest:
         optional: true
 
-  '@usehercules/olympus-server-darwin-arm64@0.0.7':
-    resolution: {integrity: sha512-vIozqPs5nET8pLhmg5RC+aa5ADaAMxNnl14s/cH+o5Rc9A3fmgN9RwbZAs9rNyGViMr4I/UD/+ixWbQAqxXsQw==}
+  '@usehercules/olympus-server-darwin-arm64@0.1.0':
+    resolution: {integrity: sha512-z+3yLFRHrOV5TgI/NrfsGxeR8FxU93fCymDU7nFb1U6IKfIx+aDQzPrNiEgcAF8o+t65XZVoI4EaS6hgDNt/AQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@usehercules/olympus-server-linux-arm64@0.0.7':
-    resolution: {integrity: sha512-geiVBlltTZaffsE/MYeILrnRNDJS7NhudpoMcUw3WCL8+6OMulbqYKLNAFQcsc4WJ+3gscuVvaocNcnlhgQ6dg==}
+  '@usehercules/olympus-server-linux-arm64@0.1.0':
+    resolution: {integrity: sha512-20AQrC/Ijm0dFoL/mawwIEonoM5OSQvOyOJiXI+DMLv5ktSN1hxLKMGpjyRRFxvRxbwnrVV81lnKJsTrag1s7A==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@usehercules/olympus-server-linux-x64@0.0.7':
-    resolution: {integrity: sha512-yxMZYM/TAJ5xDFE7G5eTlSTak0UY0czznugBCBVuwrhmOn3qmQ8PWqoWWM1ROqX/2Xybg2KO/t6fdIwcy8NHYg==}
+  '@usehercules/olympus-server-linux-x64@0.1.0':
+    resolution: {integrity: sha512-iUqx3w0eOLagPGUG9Z786esIJ61wMGV0139xnc29/tmZtV7At1jnTnD1gjuXVcsxRFdU4WNamr5w1gN0cKtxXQ==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@usehercules/olympus-server@0.0.7':
-    resolution: {integrity: sha512-LKsn1YNfLszV+tBsU95En31zwCoXoE3rJ4eBSY9H0dbvmuE9/wffwzDGUB526Z81h5zlCtwM1arNogKCY/7xmw==}
+  '@usehercules/olympus-server@0.1.0':
+    resolution: {integrity: sha512-bvLTZTBBBSxkX4lRPXNZYr5lYsvYMN+Ba5yl1cCxiPg/4U/tdip4ZFcvQ3hfl6GmQOVSgt4GNVpZI3TXjwmXbw==}
     hasBin: true
 
-  '@usehercules/olympus-values@0.0.7':
-    resolution: {integrity: sha512-mEd+tTSzDtmmW1/8DxBF/5L8eVRS4rxcAUx6/U/yBw2kZ6cSx0kT4E7EEKpwLhNzWO6ytqLCcvD8F6dsttmxkg==}
+  '@usehercules/olympus-values@0.1.0':
+    resolution: {integrity: sha512-GH+VCpewDomBRn99gP9CwNGNqALMwEnl9M6XV+VmJiQd1CnBEZzUXvo9YM1Y7w1oBgmvsCFjRBODjm4Vkxw6bw==}
     engines: {node: '>=24'}
 
-  '@usehercules/olympus@0.0.7':
-    resolution: {integrity: sha512-w0BxF3BySFhE6+I1rX0n11I+lwkhYu61r3pTz/ykIfZVVXJVRaQMn9AsJOqGAhL8YGlOCkcT4bNwiO8PaJqppg==}
+  '@usehercules/olympus@0.1.0':
+    resolution: {integrity: sha512-Ig6H6E3/NK745Yb4sxyjFbV4mVcS7QAghtBXNiHLGHn5XSCXSdZIMM6AmuaLUnzArRK9MiBfIRxGJOBHiyV7mw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@tanstack/react-query': '>=5'
@@ -4844,38 +4844,38 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@usehercules/olympus-cli@0.0.7(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.0.7)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
+  '@usehercules/olympus-cli@0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.1.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
     dependencies:
-      '@usehercules/olympus': 0.0.7(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@usehercules/olympus-values': 0.0.7
+      '@usehercules/olympus': 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@usehercules/olympus-values': 0.1.0
       rolldown: 1.2.16
     optionalDependencies:
-      '@usehercules/olympus-server': 0.0.7
+      '@usehercules/olympus-server': 0.1.0
       vitest: 4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
     transitivePeerDependencies:
       - '@tanstack/react-query'
       - react
 
-  '@usehercules/olympus-server-darwin-arm64@0.0.7':
+  '@usehercules/olympus-server-darwin-arm64@0.1.0':
     optional: true
 
-  '@usehercules/olympus-server-linux-arm64@0.0.7':
+  '@usehercules/olympus-server-linux-arm64@0.1.0':
     optional: true
 
-  '@usehercules/olympus-server-linux-x64@0.0.7':
+  '@usehercules/olympus-server-linux-x64@0.1.0':
     optional: true
 
-  '@usehercules/olympus-server@0.0.7':
+  '@usehercules/olympus-server@0.1.0':
     optionalDependencies:
-      '@usehercules/olympus-server-darwin-arm64': 0.0.7
-      '@usehercules/olympus-server-linux-arm64': 0.0.7
-      '@usehercules/olympus-server-linux-x64': 0.0.7
+      '@usehercules/olympus-server-darwin-arm64': 0.1.0
+      '@usehercules/olympus-server-linux-arm64': 0.1.0
+      '@usehercules/olympus-server-linux-x64': 0.1.0
 
-  '@usehercules/olympus-values@0.0.7': {}
+  '@usehercules/olympus-values@0.1.0': {}
 
-  '@usehercules/olympus@0.0.7(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@usehercules/olympus@0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@usehercules/olympus-values': 0.0.7
+      '@usehercules/olympus-values': 0.1.0
     optionalDependencies:
       '@tanstack/react-query': 5.106.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
