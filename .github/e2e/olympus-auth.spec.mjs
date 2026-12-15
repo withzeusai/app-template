@@ -98,6 +98,36 @@ test("signing out signs the client out", async ({ page }) => {
   await expect(page.getByTestId("sign-in")).toBeVisible();
 });
 
+test("sign-out can be retried after the gate fails to clear its cookie", async ({
+  page,
+}) => {
+  await signIn(page);
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+
+  const methods = [];
+  await page.route("**/_hercules/gate/callback/logout", (route) => {
+    methods.push(route.request().method());
+    return route.fulfill({ status: methods.length === 1 ? 503 : 204 });
+  });
+
+  // The backend sees a signed-out user after the first click, so the page
+  // replaces the button. The replacement still needs to offer sign-out.
+  const signOut = page.getByRole("button", {
+    name: "Sign out of your account",
+  });
+  await signOut.click();
+  await expect(page.getByTestId("current-user")).toHaveCount(0);
+  await expect(signOut).toBeEnabled();
+  await signOut.click();
+  await expect(page).toHaveURL("/");
+  expect(methods).toEqual(["POST", "POST"]);
+
+  await page.goto("/ci-e2e");
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeVisible();
+});
+
 test("a slow sign-in can finish after the retry button appears", async ({
   page,
 }) => {

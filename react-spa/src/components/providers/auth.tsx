@@ -1,6 +1,13 @@
-import { HerculesAuthProvider } from "@usehercules/auth/react";
+import { useState } from "react";
+import {
+  HerculesAuthProvider,
+  type AuthContextProps,
+} from "@usehercules/auth/react";
+import { ResolvedSignOutContext } from "@/hooks/use-auth.ts";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const resolvedSignOut = useState<AuthContextProps["error"]>();
+
   return (
     <HerculesAuthProvider
       authority={import.meta.env.VITE_HERCULES_OIDC_AUTHORITY!}
@@ -17,7 +24,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           `${window.location.origin}/auth/callback`,
       }}
     >
-      {children}
+      <ResolvedSignOutContext.Provider value={resolvedSignOut}>
+        {children}
+      </ResolvedSignOutContext.Provider>
     </HerculesAuthProvider>
   );
 }

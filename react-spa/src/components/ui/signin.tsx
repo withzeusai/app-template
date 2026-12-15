@@ -1,8 +1,8 @@
-import { forwardRef, useCallback, useEffect } from "react";
+import { forwardRef, useCallback, useContext, useEffect } from "react";
 import { type VariantProps } from "class-variance-authority";
 import { Loader2, LogIn, LogOut } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@usehercules/auth/react";
+import { ResolvedSignOutContext, useAuth } from "@/hooks/use-auth.ts";
 import { Button, buttonVariants } from "@/components/ui/button.tsx";
 
 export interface SignInButtonProps
@@ -61,16 +61,34 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
     },
     ref,
   ) => {
-    const { isAuthenticated, signin, signout, isLoading, error } = useAuth();
+    const {
+      isAuthenticated,
+      signin,
+      signout,
+      isLoading,
+      activeNavigator,
+      error: authError,
+    } = useAuth();
+
+    const [resolvedSignOut, setResolvedSignOut] = useContext(
+      ResolvedSignOutContext,
+    );
+    const error = authError === resolvedSignOut ? undefined : authError;
+    // The SDK removes the local user before clearing the gate cookie.
+    const retrySignOut = error?.source === "signoutRedirect";
+    const shouldSignOut =
+      isAuthenticated || activeNavigator === "signoutRedirect" || retrySignOut;
 
     useEffect(() => {
       if (error) {
-        toast.error("Login error", {
+        const title = retrySignOut ? "Sign-out error" : "Login error";
+        toast.error(title, {
+          id: "auth-error",
           description: error.message,
         });
-        console.error("Login error", error);
+        console.error(title, error);
       }
-    }, [error]);
+    }, [error, retrySignOut]);
 
     const handleClick = useCallback(
       async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -78,8 +96,12 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         onClick?.(event);
 
         try {
-          if (isAuthenticated) {
+          if (shouldSignOut) {
             await signout();
+            if (retrySignOut) {
+              setResolvedSignOut(error);
+              toast.dismiss("auth-error");
+            }
           } else {
             await signin();
           }
@@ -88,24 +110,32 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
           // Don't prevent the default here as the auth library handles errors
         }
       },
-      [isAuthenticated, signout, signin, onClick],
+      [
+        shouldSignOut,
+        signout,
+        signin,
+        onClick,
+        retrySignOut,
+        setResolvedSignOut,
+        error,
+      ],
     );
 
     const isDisabled = disabled || isLoading;
-    const defaultLoadingText = isAuthenticated
+    const defaultLoadingText = shouldSignOut
       ? "Signing Out..."
       : "Signing In...";
     const currentLoadingText = loadingText || defaultLoadingText;
 
     const buttonText = isLoading
       ? currentLoadingText
-      : isAuthenticated
+      : shouldSignOut
         ? signOutText
         : signInText;
 
     const icon = isLoading ? (
       <Loader2 className="size-4 animate-spin" />
-    ) : isAuthenticated ? (
+    ) : shouldSignOut ? (
       <LogOut className="size-4" />
     ) : (
       <LogIn className="size-4" />
@@ -121,9 +151,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         className={className}
         asChild={asChild}
         aria-label={
-          isAuthenticated
-            ? "Sign out of your account"
-            : "Sign in to your account"
+          shouldSignOut ? "Sign out of your account" : "Sign in to your account"
         }
         aria-describedby={error ? "auth-error" : undefined}
         {...props}
