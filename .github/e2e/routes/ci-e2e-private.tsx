@@ -3,6 +3,7 @@ import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@/convex/_generated/api.js";
+import { SignInButton } from "@/components/ui/signin.tsx";
 import { useAuth } from "@/hooks/use-auth.ts";
 
 // The private page the app builder is taught to write: the loader fills the
@@ -28,6 +29,7 @@ function PrivatePage() {
   return (
     <Suspense fallback={<p>Loading</p>}>
       <CurrentUser />
+      <SignInButton data-testid="sign-out" />
     </Suspense>
   );
 }

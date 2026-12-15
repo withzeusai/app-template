@@ -97,3 +97,33 @@ test("signing out signs the client out", async ({ page }) => {
   await page.goto("/ci-e2e");
   await expect(page.getByTestId("sign-in")).toBeVisible();
 });
+
+test("a slow sign-in can finish after the retry button appears", async ({
+  page,
+}) => {
+  // Hold the code exchange until the callback offers a retry. The original
+  // attempt should still succeed without a second click or a second code.
+  await page.clock.install();
+  const exchange = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route("**/token", async (route) => {
+    if (route.request().method() === "POST") {
+      exchange.resolve();
+      await release.promise;
+    }
+    await route.continue();
+  });
+
+  await page.goto("/ci-e2e");
+  await page.getByTestId("sign-in").click();
+  try {
+    await exchange.promise;
+    // Advance past the SDK's 20-second retry threshold without slowing CI.
+    await page.clock.fastForward(21_000);
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  } finally {
+    release.resolve();
+  }
+
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+});
