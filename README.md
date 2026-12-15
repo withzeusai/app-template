@@ -103,8 +103,7 @@ that a new org’s creator receives a direct owner grant. It switches organizati
 runs an access report, revokes access during suspension and recovers a disabled
 org. It then deploys a permission split and verifies that one org can approve its
 replacement grants while another keeps using the original permission.
-Set `OLYMPUS_PILOT_POSTGRES_URL` to a disposable database to run the same
-check on PostgreSQL. It defaults to a temporary SQLite database.
+The check uses an isolated, temporary LSM store and removes it on exit.
 For the generated app's own tests with an unreleased server, run the matching
 binary on loopback with `--dev` and set `OLYMPUS_TEST_URL` to its URL.
 

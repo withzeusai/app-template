@@ -91,9 +91,7 @@ const service = spawn(
     stdio: ["ignore", "ignore", "inherit"],
     env: {
       ...process.env,
-      OLYMPUS_STORE:
-        process.env.OLYMPUS_PILOT_POSTGRES_URL ??
-        "sqlite:" + path.join(temp, "pilot.sqlite"),
+      OLYMPUS_STORE: "lsm://" + path.join(temp, "store"),
     },
   },
 );

@@ -40,7 +40,7 @@ export async function checkPilotSplit({
     `
 import { query } from "./_generated/server";
 export const layout = query(async (ctx) => {
-  const org = await ctx.auth.organization();
+  const org = await ctx.auth.selectedOrganization();
   if (!org) throw new Error("Choose an organization.");
   await ctx.auth.require(org, "reports.describe");
   return ["author", "couldViewReports"];

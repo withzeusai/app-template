@@ -3,7 +3,7 @@ import { mutation, query } from "./_generated/server";
 
 // Check each independently grantable operation against the selected organization.
 export const access = query(async (ctx) => {
-  const org = await ctx.auth.organization();
+  const org = await ctx.auth.selectedOrganization();
   if (!org) return { view: false, run: false };
   return {
     view: await ctx.auth.can(org, "reports.view"),
@@ -12,7 +12,7 @@ export const access = query(async (ctx) => {
 });
 
 export const recent = query(async (ctx) => {
-  const org = await ctx.auth.organization();
+  const org = await ctx.auth.selectedOrganization();
   if (!org) throw new Error("Choose an organization.");
   return ctx.db
     .query("reports")
@@ -27,7 +27,7 @@ export const recent = query(async (ctx) => {
 // rule enforces reports.execute even if the caller invokes the mutation directly.
 export const run = mutation(async (ctx) => {
   const user = await ctx.auth.user();
-  const org = await ctx.auth.organization();
+  const org = await ctx.auth.selectedOrganization();
   if (!user || !org) throw new Error("Sign in and choose an organization.");
   return ctx.db.insert("reports", {
     orgId: org as DocumentId<"iam.organizations">,
