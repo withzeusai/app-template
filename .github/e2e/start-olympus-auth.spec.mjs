@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { checkSignOut } from "./tanstack-sign-out.mjs";
 
 // Runs against tanstack-start-olympus's production build with a real
 // olympus-server and a mock OpenID provider (see run-start-olympus.mjs).
@@ -187,4 +188,12 @@ test("a signed-out visitor's queries run without a token", async ({ page }) => {
   await page.goto("/ci-e2e-private");
   await expect(page.getByTestId("sign-in")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("signing out clears the session across page loads", async ({ page }) => {
+  const messages = recordOlympusMessages(page);
+  await signIn(page, "/ci-e2e-private");
+  await waitForQueryResults(messages);
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+  await checkSignOut(page);
 });
