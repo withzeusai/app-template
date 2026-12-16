@@ -25,8 +25,8 @@ jobs:
       - name: Test template materialization
         run: node --test .github/scripts/materialize-templates.test.mjs
 
-      - name: Test the dependency gate
-        run: node --test .github/scripts/dependency-gate.test.mjs
+      - name: Test the dependency gate and audit report
+        run: node --test .github/scripts/dependency-gate.test.mjs .github/scripts/audit-report.test.mjs
 
   check:
     name: check (${{ matrix.template }})

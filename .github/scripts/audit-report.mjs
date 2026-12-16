@@ -70,16 +70,45 @@ export function report(byDirectory) {
   return { count, markdown: `${lines.join("\n")}\n` };
 }
 
+/**
+ * Reads `pnpm audit --json` output. A failed audit (the registry is down, for
+ * example) prints JSON too, with `error` and no `advisories`; that throws, so
+ * an audit that checked nothing never closes the issue as clean.
+ *
+ * @param {string} dir
+ * @param {string} stdout
+ */
+export function parseAudit(dir, stdout) {
+  let audit;
+  try {
+    audit = JSON.parse(stdout);
+  } catch {
+    throw new Error(`pnpm audit in ${dir} printed no JSON:\n${stdout}`);
+  }
+  if (
+    audit?.error ||
+    typeof audit?.advisories !== "object" ||
+    audit.advisories === null
+  ) {
+    const reason = audit?.error
+      ? JSON.stringify(audit.error)
+      : "no advisories field";
+    throw new Error(`pnpm audit in ${dir} failed: ${reason}`);
+  }
+  return audit;
+}
+
 async function audit(dir) {
   try {
     const { stdout } = await execFileAsync("pnpm", ["audit", "--json"], {
       cwd: dir,
       maxBuffer: 64 * 1024 * 1024,
     });
-    return JSON.parse(stdout);
+    return parseAudit(dir, stdout);
   } catch (error) {
     // pnpm audit exits non-zero when it finds advisories; its JSON is still on stdout.
-    if (error.stdout) return JSON.parse(error.stdout);
+    if (typeof error.stdout === "string" && error.stdout.trim())
+      return parseAudit(dir, error.stdout);
     throw error;
   }
 }

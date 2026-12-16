@@ -50,9 +50,9 @@ test("lists every template directory in the repository", async () => {
 
 // A change ported from before the templates moved into their directories can
 // leave a new file at its old path, such as public/favicon.ico, where no
-// template ships it.
-test("keeps every file in a template directory or .github", async () => {
-  const roots = new Set([...templates, ".github"]);
+// template ships it. .claude holds the repository's Claude Approvals policy.
+test("keeps every file in a template directory, .github or .claude", async () => {
+  const roots = new Set([...templates, ".github", ".claude"]);
   const strays = (await trackedFiles()).filter(
     (file) => file !== "README.md" && !roots.has(file.split("/")[0]),
   );

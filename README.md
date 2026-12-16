@@ -68,13 +68,22 @@ template. They merge with nobody involved when all of these pass:
    no direct major bump and no package name that is new to the lockfile.
    Every version it adds must also be older than `minimumReleaseAge`, keep
    the trust evidence of earlier releases (pnpm's `trustPolicy:
-   no-downgrade`) and add no install script. Then it turns on auto-merge.
-   Anything else gets the `needs-human-review` label.
+   no-downgrade`) and add no install script. Then it turns on auto-merge as a
+   GitHub App, so that the merge starts `package-and-upload.yml`; a merge
+   that `GITHUB_TOKEN` set up would start no workflow. Anything else gets the
+   `needs-human-review` label.
 2. **The required checks**, including CI's install with
    `--config.strict-dep-builds=true`, which fails on an install script that
    `pnpm-workspace.yaml` does not allow.
 3. **Claude Approvals** (`.claude/approvals.yml`), where Claude approves a
    Dependabot-only pull request that its code review passes.
+
+The app needs only the Contents and Pull requests permissions (read and
+write), installed on this repository alone. Its client ID and private key are
+the **Dependabot** secrets `DEPENDENCY_MERGE_APP_CLIENT_ID` and
+`DEPENDENCY_MERGE_APP_PRIVATE_KEY` (Settings → Secrets and variables →
+Dependabot): a workflow that Dependabot starts cannot read Actions secrets.
+Without them, every Dependabot pull request waits for a person.
 
 Nothing in this setup merges a pull request. GitHub merges once every
 required check and approval has passed. `dependency-audit.yml` runs

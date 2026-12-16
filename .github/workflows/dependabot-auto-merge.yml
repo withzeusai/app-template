@@ -20,8 +20,8 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # gh pr merge --auto
-      pull-requests: write # turn auto-merge on or off, label the pull request
+      contents: write # gh pr merge --disable-auto
+      pull-requests: write # turn auto-merge off, label the pull request
       issues: write # create the label the first time
     env:
       GH_TOKEN: ${{ github.token }}
@@ -85,14 +85,32 @@ jobs:
             echo "required_checks=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Turn on auto-merge
+      # GitHub starts no workflow for a push made with GITHUB_TOKEN, and a
+      # merge counts as made by whoever turned auto-merge on. With
+      # GITHUB_TOKEN here, package-and-upload.yml would never run for these
+      # merges, so a GitHub App turns auto-merge on instead. Its ID and key
+      # are Dependabot secrets: a workflow that Dependabot starts reads no
+      # Actions secrets.
+      - name: Get a token for the merge app
+        id: app-token
         if: steps.gate.outputs.eligible == 'true' && steps.authors.outputs.dependabot_only == 'true' && steps.protected.outputs.required_checks == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.DEPENDENCY_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPENDENCY_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Turn on auto-merge
+        if: steps.app-token.outcome == 'success'
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           gh pr edit "$PR_NUMBER" --remove-label needs-human-review || true
-          gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
+          GH_TOKEN="$APP_TOKEN" gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
 
       - name: Hand it to a person
-        if: always() && (steps.gate.outputs.eligible != 'true' || steps.authors.outputs.dependabot_only != 'true')
+        if: always() && (failure() || steps.gate.outputs.eligible != 'true' || steps.authors.outputs.dependabot_only != 'true')
         run: |
           gh label create needs-human-review --color D93F0B \
             --description "A dependency update the automation will not merge on its own" 2>/dev/null || true
