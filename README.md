@@ -55,6 +55,33 @@ before it issues a token, and adds a backend function of its own
 (`.github/e2e/olympus-backend/`) beside the test routes
 (`.github/e2e/olympus-routes/`).
 
+## Dependency updates
+
+Dependabot opens the updates (`.github/dependabot.yml`): version updates after
+a 7-day cooldown, and security fixes grouped into one pull request per
+template. They merge with nobody involved when all of these pass:
+
+1. **The dependency gate** (`dependabot-auto-merge.yml`, running
+   `.github/scripts/dependency-gate.mjs` from the base branch). It clears a
+   pull request only if Dependabot wrote and signed every commit and the
+   pull request changes only `package.json` and `pnpm-lock.yaml` files, with
+   no direct major bump and no package name that is new to the lockfile.
+   Every version it adds must also be older than `minimumReleaseAge`, keep
+   the trust evidence of earlier releases (pnpm's `trustPolicy:
+   no-downgrade`) and add no install script. Then it turns on auto-merge.
+   Anything else gets the `needs-human-review` label.
+2. **The required checks**, including CI's install with
+   `--config.strict-dep-builds=true`, which fails on an install script that
+   `pnpm-workspace.yaml` does not allow.
+3. **Claude Approvals** (`.claude/approvals.yml`), where Claude approves a
+   Dependabot-only pull request that its code review passes.
+
+Nothing in this setup merges a pull request. GitHub merges once every
+required check and approval has passed. `dependency-audit.yml` runs
+`pnpm audit` weekly and keeps one `dependency-audit` issue open while any
+advisory remains, for the fixes Dependabot cannot make itself, such as a
+version pinned by another package.
+
 ## Publishing
 
 On every push to `main`, `package-and-upload.yml` uploads each template to the
