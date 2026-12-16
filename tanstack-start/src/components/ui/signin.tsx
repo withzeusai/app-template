@@ -37,11 +37,8 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
     },
     ref,
   ) => {
-    const auth = useAuth();
-    const { user, loading, signOut } = auth;
-    const showSignOut =
-      user !== null ||
-      ("signOutPending" in auth && auth.signOutPending === true);
+    const { user, loading, signOut, signOutPending } = useAuth();
+    const showSignOut = user !== null || signOutPending;
     const [pending, setPending] = useState(false);
 
     const handleClick = useCallback(

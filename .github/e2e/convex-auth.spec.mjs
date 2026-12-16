@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { checkSignOut } from "./tanstack-sign-out.mjs";
+import { checkSignOut, signOutCases } from "./tanstack-sign-out.mjs";
 
 // Runs against the template's production build with a real local Convex
 // backend and a mock OpenID provider (see run.mjs). Every test signs in as the
@@ -153,15 +153,12 @@ test("a signed-out visitor's queries run without a token", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-for (const failFirst of [false, true]) {
-  const name = failFirst
-    ? "signing out can be retried when the gate fails"
-    : "signing out clears the session across page loads";
+for (const [name, scenario] of signOutCases) {
   test(name, async ({ page }) => {
     const messages = recordConvexMessages(page);
     await signIn(page, "/ci-e2e-private");
     await waitForQueryResults(messages);
     await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
-    await checkSignOut(page, failFirst);
+    await checkSignOut(page, scenario);
   });
 }

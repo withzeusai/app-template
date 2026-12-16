@@ -63,9 +63,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
   ) => {
     const auth = useAuth();
     const { signin, signout, isLoading, error } = auth;
-    const showSignOut =
-      auth.isAuthenticated ||
-      ("signOutPending" in auth && auth.signOutPending === true);
+    const showSignOut = auth.isAuthenticated || auth.signOutPending;
 
     useEffect(() => {
       if (error) {
