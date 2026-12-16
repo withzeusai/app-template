@@ -190,10 +190,15 @@ test("a signed-out visitor's queries run without a token", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("signing out clears the session across page loads", async ({ page }) => {
-  const messages = recordOlympusMessages(page);
-  await signIn(page, "/ci-e2e-private");
-  await waitForQueryResults(messages);
-  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
-  await checkSignOut(page);
-});
+for (const failFirst of [false, true]) {
+  const name = failFirst
+    ? "signing out can be retried when the gate fails"
+    : "signing out clears the session across page loads";
+  test(name, async ({ page }) => {
+    const messages = recordOlympusMessages(page);
+    await signIn(page, "/ci-e2e-private");
+    await waitForQueryResults(messages);
+    await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+    await checkSignOut(page, failFirst);
+  });
+}

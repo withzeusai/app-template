@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, useAuthCallback } from "@usehercules/auth/react";
 import { useConvexAuth, useMutation } from "convex/react";
@@ -38,17 +38,12 @@ export default function AuthCallback({
     [navigate],
   );
 
-  // A token refresh during Convex sync replaces the user without the
-  // original OIDC state. Keep the validated path for this callback only.
-  const returnTo = useRef("/");
-  const state = user?.state;
-  useEffect(() => {
-    if (state !== undefined) returnTo.current = resolveReturnTo(state);
-  }, [state]);
-
+  // Back to the page the user signed in from, which `signin()` round-trips
+  // through the OIDC state.
+  const returnTo = resolveReturnTo(user?.state);
   const navigateBack = useCallback(
-    () => navigate(returnTo.current, { replace: true }),
-    [navigate],
+    () => navigate(returnTo, { replace: true }),
+    [navigate, returnTo],
   );
 
   const { status, error, retry } = useAuthCallback({

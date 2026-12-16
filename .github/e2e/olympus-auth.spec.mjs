@@ -102,45 +102,6 @@ test("signing out signs the client out", async ({ page }) => {
   ).toBeEnabled();
 });
 
-for (const reload of [false, true]) {
-  const retry = reload ? "after reloading" : "on the same page";
-  test(`sign-out can be retried ${retry} when the gate fails`, async ({
-    page,
-  }) => {
-    await signIn(page);
-    await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
-
-    const methods = [];
-    await page.route("**/_hercules/gate/callback/logout", (route) => {
-      methods.push(route.request().method());
-      return route.fulfill({ status: methods.length === 1 ? 503 : 204 });
-    });
-
-    // The backend sees a signed-out user after the first click, so the page
-    // replaces the button. The replacement still needs to offer sign-out.
-    const signOut = page.getByRole("button", {
-      name: "Sign out of your account",
-    });
-    await signOut.click();
-    await expect(page.getByTestId("current-user")).toHaveCount(0);
-    await expect(signOut).toBeEnabled();
-
-    // Reload loses the SDK's in-memory error. The gate cookie still needs clearing.
-    if (reload) await page.reload();
-    await signOut.click();
-    await expect(page).toHaveURL("/");
-    expect(methods).toEqual(["POST", "POST"]);
-
-    await page.goto("/ci-e2e");
-    const signInButton = page.getByRole("button", {
-      name: "Sign in to your account",
-    });
-    await expect(signInButton).toBeEnabled();
-    await page.reload();
-    await expect(signInButton).toBeEnabled();
-  });
-}
-
 test("a slow sign-in can finish after the retry button appears", async ({
   page,
 }) => {

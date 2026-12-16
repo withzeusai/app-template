@@ -20,11 +20,7 @@ export const Route = createFileRoute("/ci-e2e-private")({
 function PrivatePage() {
   const { user } = useAuth();
   if (!user) {
-    return (
-      <a href="/auth/sign-in" data-testid="sign-in">
-        Sign in
-      </a>
-    );
+    return <SignInButton data-testid="sign-in" />;
   }
   return (
     <Suspense fallback={<p>Loading</p>}>
