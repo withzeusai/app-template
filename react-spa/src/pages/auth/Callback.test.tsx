@@ -4,7 +4,7 @@ import {
   useAuthCallback,
   type UseAuthCallbackResult,
 } from "@usehercules/auth/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuthCallback from "./Callback.tsx";
 import { authCallbackMessages } from "./callback-messages.ts";
@@ -37,6 +37,11 @@ vi.mock("convex/react", () => ({
   useMutation: () => mocks.updateCurrentUser,
 }));
 
+function NotePage() {
+  const { pathname, search, hash } = useLocation();
+  return <div>{pathname + search + hash}</div>;
+}
+
 function CallbackRoutes(
   props: React.ComponentProps<typeof AuthCallback>,
 ): React.JSX.Element {
@@ -45,7 +50,7 @@ function CallbackRoutes(
       <Routes>
         <Route path="/auth/callback" element={<AuthCallback {...props} />} />
         <Route path="/" element={<div>App home</div>} />
-        <Route path="/notes/:id" element={<div>Note page</div>} />
+        <Route path="/notes/:id" element={<NotePage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -226,7 +231,22 @@ describe("AuthCallback", () => {
 
     act(() => vi.mocked(useAuthCallback).mock.lastCall?.[0]?.onSuccess?.());
 
-    expect(screen.getByText("Note page")).toBeInTheDocument();
+    expect(screen.getByText("/notes/42?tab=edit")).toBeInTheDocument();
+  });
+
+  it("keeps the return URL when a token refresh replaces the user during sync", () => {
+    const { rerender } = render(<CallbackRoutes />);
+    const returnTo = "/notes/42?tab=edit#comment";
+    mocks.userState = { returnTo };
+    mocks.callback.status = "syncing";
+    rerender(<CallbackRoutes />);
+
+    // A refreshed OIDC user has no state from the authorization request.
+    mocks.userState = undefined;
+    rerender(<CallbackRoutes />);
+    act(() => vi.mocked(useAuthCallback).mock.lastCall?.[0]?.onSuccess?.());
+
+    expect(screen.getByText(returnTo)).toBeInTheDocument();
   });
 
   it.each([
