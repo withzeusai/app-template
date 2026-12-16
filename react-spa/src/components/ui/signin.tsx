@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useContext, useEffect } from "react";
 import { type VariantProps } from "class-variance-authority";
 import { Loader2, LogIn, LogOut } from "lucide-react";
 import { toast } from "sonner";
-import { ResolvedSignOutContext, useAuth } from "@/hooks/use-auth.ts";
+import { SignOutContext, useAuth } from "@/hooks/use-auth.ts";
 import { Button, buttonVariants } from "@/components/ui/button.tsx";
 
 export interface SignInButtonProps
@@ -70,14 +70,15 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
       error: authError,
     } = useAuth();
 
-    const [resolvedSignOut, setResolvedSignOut] = useContext(
-      ResolvedSignOutContext,
-    );
-    const error = authError === resolvedSignOut ? undefined : authError;
+    const [{ pending, resolved }, setSignOut] = useContext(SignOutContext);
+    const error = authError === resolved ? undefined : authError;
     // The SDK removes the local user before clearing the gate cookie.
     const retrySignOut = error?.source === "signoutRedirect";
     const shouldSignOut =
-      isAuthenticated || activeNavigator === "signoutRedirect" || retrySignOut;
+      isAuthenticated ||
+      activeNavigator === "signoutRedirect" ||
+      retrySignOut ||
+      pending;
 
     useEffect(() => {
       if (error) {
@@ -97,11 +98,10 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
 
         try {
           if (shouldSignOut) {
+            setSignOut({ pending: true });
             await signout();
-            if (retrySignOut) {
-              setResolvedSignOut(error);
-              toast.dismiss("auth-error");
-            }
+            setSignOut({ pending: false, resolved: error });
+            if (retrySignOut) toast.dismiss("auth-error");
           } else {
             await signin();
           }
@@ -116,7 +116,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         signin,
         onClick,
         retrySignOut,
-        setResolvedSignOut,
+        setSignOut,
         error,
       ],
     );

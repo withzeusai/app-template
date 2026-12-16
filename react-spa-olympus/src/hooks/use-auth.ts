@@ -3,9 +3,12 @@ import type { AuthContextProps } from "@usehercules/auth/react";
 
 export { useUser, useAuth } from "@usehercules/auth/react";
 
-// The OIDC client keeps the last error after a successful in-place logout.
-// Remember which failure was resolved across every button and route.
-type AuthError = AuthContextProps["error"];
-export const ResolvedSignOutContext = createContext<
-  [AuthError, (error: AuthError) => void]
->([undefined, () => {}]);
+// An embedded sign-out can succeed without navigating away. The OIDC client
+// still exposes the old error, so every button must ignore that same error.
+export type SignOutState = {
+  pending: boolean;
+  resolved?: AuthContextProps["error"];
+};
+export const SignOutContext = createContext<
+  [SignOutState, (state: SignOutState) => void]
+>([{ pending: false }, () => {}]);
