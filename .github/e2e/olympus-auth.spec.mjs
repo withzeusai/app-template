@@ -94,8 +94,12 @@ test("signing out signs the client out", async ({ page }) => {
   await signIn(page);
   await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
   await page.getByTestId("sign-out").click();
+  // Let the provider redirect finish before starting another navigation.
+  await expect(page).toHaveURL("/");
   await page.goto("/ci-e2e");
-  await expect(page.getByTestId("sign-in")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeEnabled();
 });
 
 for (const reload of [false, true]) {
