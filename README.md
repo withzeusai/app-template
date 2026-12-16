@@ -67,9 +67,9 @@ template. They merge with nobody involved when all of these pass:
    pull request changes only `package.json` and `pnpm-lock.yaml` files, with
    no direct major bump and no package name that is new to the lockfile.
    Every version it adds must also be older than `minimumReleaseAge`, keep
-   the trust evidence of earlier releases (pnpm's `trustPolicy:
-   no-downgrade`) and add no install script. Then it turns on auto-merge as a
-   GitHub App, so that the merge starts `package-and-upload.yml`; a merge
+   the trust evidence of earlier releases (pnpm's
+   `trustPolicy: no-downgrade`) and add no install script. Then it turns on
+   auto-merge as a GitHub App, so that the merge starts `package-and-upload.yml`; a merge
    that `GITHUB_TOKEN` set up would start no workflow. Anything else gets the
    `needs-human-review` label.
 2. **The required checks**, including CI's install with
