@@ -94,8 +94,12 @@ test("signing out signs the client out", async ({ page }) => {
   await signIn(page);
   await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
   await page.getByTestId("sign-out").click();
+  // Let the provider redirect finish before starting another navigation.
+  await expect(page).toHaveURL("/");
   await page.goto("/ci-e2e");
-  await expect(page.getByTestId("sign-in")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeEnabled();
 });
 
 test("a slow sign-in can finish after the retry button appears", async ({
@@ -126,4 +130,30 @@ test("a slow sign-in can finish after the retry button appears", async ({
   }
 
   await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+});
+
+test("sign-out can finish after a failed gate request and reload", async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route("**/_hercules/gate/callback/logout", (route) => {
+    requests.push(route.request().method());
+    return route.fulfill({ status: requests.length === 1 ? 503 : 204 });
+  });
+  await signIn(page);
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+  const button = page.getByRole("button", { name: "Sign out of your account" });
+  await button.click();
+  await expect(page.getByTestId("current-user")).toHaveCount(0);
+  await expect(page.getByText("Sign-out error", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(button).toBeEnabled();
+  await expect(page.getByTestId("current-user")).toHaveCount(0);
+  await button.click();
+  await expect(page).toHaveURL("/");
+  expect(requests).toEqual(["POST", "POST"]);
+  await page.goto("/ci-e2e");
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeEnabled();
 });

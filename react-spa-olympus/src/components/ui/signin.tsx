@@ -61,14 +61,18 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
     },
     ref,
   ) => {
-    const { isAuthenticated, signin, signout, isLoading, error } = useAuth();
+    const auth = useAuth();
+    const { signin, signout, isLoading, error } = auth;
+    const showSignOut = auth.isAuthenticated || auth.signOutPending;
 
     useEffect(() => {
       if (error) {
-        toast.error("Login error", {
+        const title =
+          error.source === "signoutRedirect" ? "Sign-out error" : "Login error";
+        toast.error(title, {
           description: error.message,
         });
-        console.error("Login error", error);
+        console.error(title, error);
       }
     }, [error]);
 
@@ -78,7 +82,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         onClick?.(event);
 
         try {
-          if (isAuthenticated) {
+          if (showSignOut) {
             await signout();
           } else {
             await signin();
@@ -88,24 +92,22 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
           // Don't prevent the default here as the auth library handles errors
         }
       },
-      [isAuthenticated, signout, signin, onClick],
+      [showSignOut, signout, signin, onClick],
     );
 
     const isDisabled = disabled || isLoading;
-    const defaultLoadingText = isAuthenticated
-      ? "Signing Out..."
-      : "Signing In...";
+    const defaultLoadingText = showSignOut ? "Signing Out..." : "Signing In...";
     const currentLoadingText = loadingText || defaultLoadingText;
 
     const buttonText = isLoading
       ? currentLoadingText
-      : isAuthenticated
+      : showSignOut
         ? signOutText
         : signInText;
 
     const icon = isLoading ? (
       <Loader2 className="size-4 animate-spin" />
-    ) : isAuthenticated ? (
+    ) : showSignOut ? (
       <LogOut className="size-4" />
     ) : (
       <LogIn className="size-4" />
@@ -121,9 +123,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         className={className}
         asChild={asChild}
         aria-label={
-          isAuthenticated
-            ? "Sign out of your account"
-            : "Sign in to your account"
+          showSignOut ? "Sign out of your account" : "Sign in to your account"
         }
         aria-describedby={error ? "auth-error" : undefined}
         {...props}
