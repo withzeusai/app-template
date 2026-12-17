@@ -147,9 +147,14 @@ jobs:
       # release younger than that makes every package install fail in new
       # apps, so add an old package the same way. Runs last: it edits the
       # materialized copy.
+      #
+      # Installing outside the lockfile is the point of this check, so
+      # zizmor's adhoc-packages finding is ignored here. The version is exact
+      # and years old (npm never republishes a version), ms has no install
+      # scripts, and this job's token can only read the repository.
       - name: Check packages can be added
         working-directory: /tmp/app-templates/${{ matrix.template }}
-        run: pnpm add ms@2.1.3
+        run: pnpm add ms@2.1.3 # zizmor: ignore[adhoc-packages]
 
   # The checks above pass when signed-in pages break only in a browser talking
   # to Convex, such as queries reaching Convex before the session's token.
