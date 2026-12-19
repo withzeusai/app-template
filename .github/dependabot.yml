@@ -36,6 +36,13 @@ updates:
       exclude:
         - "@usehercules/*"
     groups:
+      # Every security fix for one template in one pull request. Dependabot
+      # cannot group security updates across directories, so each template
+      # gets its own. Security updates skip the cooldown above.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       radix-ui:
         patterns:
           - "@radix-ui/*"
@@ -55,3 +62,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"

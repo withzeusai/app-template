@@ -25,6 +25,9 @@ jobs:
       - name: Test template materialization
         run: node --test .github/scripts/materialize-templates.test.mjs
 
+      - name: Test the dependency gate and audit report
+        run: node --test .github/scripts/dependency-gate.test.mjs .github/scripts/audit-report.test.mjs
+
   check:
     name: check (${{ matrix.template }})
     runs-on: ubuntu-latest
@@ -60,9 +63,13 @@ jobs:
           node .github/scripts/materialize-templates.mjs \
             --output-dir /tmp/app-templates
 
+      # strict-dep-builds fails the install when a dependency wants to run an
+      # install script that pnpm-workspace.yaml does not allow, instead of
+      # skipping it with a warning. It is set here and not in the templates, so
+      # apps made from them keep pnpm's default.
       - name: Install dependencies
         working-directory: /tmp/app-templates/${{ matrix.template }}
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --config.strict-dep-builds=true
 
       # The route tree is committed. Regenerate it and fail if it changed, so
       # a route change cannot land with a stale tree. `tsr.config.json` repeats
