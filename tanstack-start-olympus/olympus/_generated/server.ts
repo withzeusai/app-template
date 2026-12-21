@@ -14,6 +14,7 @@ import {
   type DefineHttpAction,
   type DefineHttpRouter,
   type EnvOf,
+  type WithoutSystemFields,
   defineAction,
   defineMutation,
   defineQuery,
@@ -23,14 +24,18 @@ import {
 } from "@usehercules/olympus/server";
 import type schema from "../schema";
 
-export type DataModel = SchemaDataModel<typeof schema>;
+/** The tables of the schema. An interface, so that type errors name it instead of printing every table. */
+export interface DataModel extends SchemaDataModel<typeof schema> {}
 import type config from "../olympus.config";
 
 /** The database's environment variables, the declared ones typed. */
 export type Env = EnvOf<typeof config>;
 export type TableNames = keyof DataModel & string;
 export type Doc<T extends TableNames> = DataModel[T]["document"];
+/** A document to insert or replace: its fields without `_id`, `_createdAt` and `_updatedAt`. */
+export type NewDoc<T extends TableNames> = WithoutSystemFields<Doc<T>>;
 export type Id<T extends TableNames> = DocumentId<T>;
+/** A query's context. A mutation's is one too, so helpers both call can take it. */
 export type QueryContext = GenericQueryContext<DataModel>;
 export type MutationContext = GenericMutationContext<DataModel>;
 export type ActionContext = GenericActionContext<DataModel>;
@@ -41,4 +46,4 @@ export const action = defineAction as DefineAction<DataModel>;
 export const httpAction = defineHttpAction as DefineHttpAction<DataModel>;
 export const httpRouter = defineHttpRouter as DefineHttpRouter<DataModel>;
 export const env = untypedEnv as Env;
-export { AccessError, OlympusError, t } from "@usehercules/olympus/server";
+export { AccessError, Decimal, OlympusError, t } from "@usehercules/olympus/server";
