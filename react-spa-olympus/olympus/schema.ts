@@ -11,7 +11,7 @@ import { schema } from "@usehercules/olympus/server";
 //   export default schema({
 //     profiles: table({ user: t.id("auth.users"), bio: t.string({ optional: true }) })
 //       .index("by_user", ["user"], { unique: true }),
-//     notes: table({ owner: t.id("auth.users"), text: t.string }).index("by_owner", ["owner"]),
+//     notes: table({ owner: t.id("auth.users"), text: t.string() }).index("by_owner", ["owner"]),
 //   });
 //
 // A function reads that row with `ctx.db.getBy("profiles", "by_user", user._id)`

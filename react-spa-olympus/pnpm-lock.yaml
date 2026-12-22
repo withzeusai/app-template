@@ -29,8 +29,8 @@ importers:
         specifier: ^1.3.4
         version: 1.3.4(convex@1.49.0(react@19.3.1))(react@19.3.1)
       '@usehercules/olympus':
-        specifier: ^0.1.0
-        version: 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+        specifier: ^0.2.0
+        version: 0.2.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -135,11 +135,11 @@ importers:
         specifier: ^1.0.41
         version: 1.0.41(@typescript-eslint/parser@8.72.1(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0))(typescript@6.0.3)
       '@usehercules/olympus-cli':
-        specifier: ^0.1.0
-        version: 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.1.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
+        specifier: ^0.2.0
+        version: 0.2.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.2.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))
       '@usehercules/olympus-server':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.2.0
+        version: 0.2.0
       '@usehercules/vite':
         specifier: ^1.2.5
         version: 1.2.5(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
@@ -1457,22 +1457,10 @@ packages:
       react-redux:
         optional: true
 
-  '@rolldown/binding-android-arm-eabi@1.2.16':
-    resolution: {integrity: sha512-ia3DwAs0OsMGS7+IConptSiyk9pEXkOx/AbJ2n/lAGxH3QkWQus1t8d7gnAT38FCU2sQu8lUbeR6AiZFv4JxaA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [android]
-
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
-    os: [android]
-
-  '@rolldown/binding-android-arm64@1.2.16':
-    resolution: {integrity: sha512-kx5wBiMB6E7TEvpl2B9gjLU004BkvEm2Dr941BFjx/SontPwSzNuQUIoVKxHHoSjpFIfHMmcguyLOtyn0hObRg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
     os: [android]
 
   '@rolldown/binding-android-arm64@1.2.19':
@@ -1481,22 +1469,10 @@ packages:
     cpu: [arm64]
     os: [android]
 
-  '@rolldown/binding-darwin-arm64@1.2.16':
-    resolution: {integrity: sha512-qslZrXnKJU4cUpjoAmtAo/KQM9e2IRMlmpig6Zpwj+8KWxW8v+nkAf9216Bsek9lOC1jvg2yCjygCFo2f83msQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [darwin]
-
   '@rolldown/binding-darwin-arm64@1.2.19':
     resolution: {integrity: sha512-XoMA2pwCKGTQzUjPgtRwkedH4WmXhdIPKT6l6oOxd1PUbNodGI6DcBekgN7EC//+x3pfBYX/qL1gNmZAqivw5g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
-    os: [darwin]
-
-  '@rolldown/binding-darwin-x64@1.2.16':
-    resolution: {integrity: sha512-FdF+y48ND13eAyM2mQn+85kvAqNlvRWROy2rhgA463X/0Gv4vGtazZtfaF1mRBLscYvtOlh4QnLjOWiFzX69OQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
     os: [darwin]
 
   '@rolldown/binding-darwin-x64@1.2.19':
@@ -1505,36 +1481,17 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@rolldown/binding-freebsd-x64@1.2.16':
-    resolution: {integrity: sha512-ddjqFM5e95AgLbUPtKIS7V1KTVlA0RUgCVr5mn+/IEhsdy3pr+Vuj/HZ7nlMN2FyxIwUktOH1LEPIQXO1v9y1Q==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [freebsd]
-
   '@rolldown/binding-freebsd-x64@1.2.19':
     resolution: {integrity: sha512-O8ISAOfI1nj7AuBPd30FSF47z7f7lzlk5poQVGgiikvQuGEBFYvW8ki+UEnT+YJPnNGjQzn304klt4O9FUE7mA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.2.16':
-    resolution: {integrity: sha512-tHdKWbFkFBI687iim3LIyIvyL7j66VvQYkDPss5Stn/qyE2tWkR1YD0dXmXPFKKqT/o5ZEJVsaRsWS2meQwGOA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm]
-    os: [linux]
-
   '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
     resolution: {integrity: sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
-
-  '@rolldown/binding-linux-arm64-gnu@1.2.16':
-    resolution: {integrity: sha512-FJiLGAblPBMlBEdbOqw6kW6QcXDWAf/oJu7gYs9ZJZwmg+K+/zjFLxPTIY9izJUzxzc24FHvmseyA0IvJSl17w==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-gnu@1.2.19':
     resolution: {integrity: sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==}
@@ -1543,13 +1500,6 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-arm64-musl@1.2.16':
-    resolution: {integrity: sha512-hrJpblMsrQ58U9veWpbXzkhV5zStunds6HWLprqq1qauvgBr1E6P+24kLj6lSLI9vjRn/RYpjprhkHQPKGWpNg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [linux]
-    libc: [musl]
-
   '@rolldown/binding-linux-arm64-musl@1.2.19':
     resolution: {integrity: sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1557,24 +1507,10 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-linux-ppc64-gnu@1.2.16':
-    resolution: {integrity: sha512-qJd/dC6j6CwLG9/s/RP2nb1RZ0GIgj7Ioj7x/SYa3RzjVrlzrmH0fhIOpfvqQDeIsdP0loi+kHaMhJzY1PBIaA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
   '@rolldown/binding-linux-ppc64-gnu@1.2.19':
     resolution: {integrity: sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
-    os: [linux]
-    libc: [glibc]
-
-  '@rolldown/binding-linux-s390x-gnu@1.2.16':
-    resolution: {integrity: sha512-Vx7Xg5uUJuNcujJjI70OICaH0EYj80BtOLZTSN7uOYg8QOLlyKnaG0IW7Fn/J0IpJsaKzmDKMhOQv1JBM9m9vg==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
@@ -1585,13 +1521,6 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-gnu@1.2.16':
-    resolution: {integrity: sha512-TNKhgE3uJTsTzatUSSYt0Kgo+Oa2uSlSjz4r1aEIea7HX6ULBym4fAlYUhG1i6pjNf2njfCUAfKwr6C3E9Xg1w==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-
   '@rolldown/binding-linux-x64-gnu@1.2.19':
     resolution: {integrity: sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1599,25 +1528,12 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-musl@1.2.16':
-    resolution: {integrity: sha512-7chXdpjXZ8qG0+mIxECN3cT9kvhZ3/oZhMX6Pp876P7CDrIy8nJswva6Mq357JR7eYXfuskwZxMeV1SzoZdHrA==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
-    os: [linux]
-    libc: [musl]
-
   '@rolldown/binding-linux-x64-musl@1.2.19':
     resolution: {integrity: sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
-
-  '@rolldown/binding-openharmony-arm64@1.2.16':
-    resolution: {integrity: sha512-Kwjt+7uNTJK5/MDkGWGVO2KQPnj8yAV75dMpfwyHZrJSXWHrniOB0aUEWlVYf3H1hOqFLIStLdM5QXq6bnKmOQ==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [openharmony]
 
   '@rolldown/binding-openharmony-arm64@1.2.19':
     resolution: {integrity: sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==}
@@ -1630,22 +1546,10 @@ packages:
     engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
     cpu: [wasm32]
 
-  '@rolldown/binding-win32-arm64-msvc@1.2.16':
-    resolution: {integrity: sha512-/LH6WfjDRXXJz/p5xl4TmU+jpcnwcxbKEQBW/GZE0JHfN0lGIyTtsUEGaQ/q/GikkGJ2yLKe6pwm7AnEWO8pdw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [arm64]
-    os: [win32]
-
   '@rolldown/binding-win32-arm64-msvc@1.2.19':
     resolution: {integrity: sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
-    os: [win32]
-
-  '@rolldown/binding-win32-x64-msvc@1.2.16':
-    resolution: {integrity: sha512-1lv1KvX0Z871zfk7vw+dnXMMnHNyDwMzWG8Kv3HxDXMOhzCX4SHc7HK319fInP0i+0p9D8brkfzL7pJOaGl+tw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    cpu: [x64]
     os: [win32]
 
   '@rolldown/binding-win32-x64-msvc@1.2.19':
@@ -2050,8 +1954,8 @@ packages:
       eslint: '>=9.0.0'
       typescript: '>=4.0.0'
 
-  '@usehercules/olympus-cli@0.1.0':
-    resolution: {integrity: sha512-Wxk9x5fkcrn1us9Vby2WkTrnzP/PQBX5Iw7OEfizvRL5Ym7Xuwf/t5/QfN/93QEuowkF+KTqTza5kDFBHoiczw==}
+  '@usehercules/olympus-cli@0.2.0':
+    resolution: {integrity: sha512-Tcj+5V6j9mCNGPhokSPM5Pl35mdAP8AQ5Z60oeATvpSXddyCfuuuVn7V9nF3f4dxnZnkRrthBs7DoWhtL1LeJA==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -2063,33 +1967,33 @@ packages:
       vitest:
         optional: true
 
-  '@usehercules/olympus-server-darwin-arm64@0.1.0':
-    resolution: {integrity: sha512-z+3yLFRHrOV5TgI/NrfsGxeR8FxU93fCymDU7nFb1U6IKfIx+aDQzPrNiEgcAF8o+t65XZVoI4EaS6hgDNt/AQ==}
+  '@usehercules/olympus-server-darwin-arm64@0.2.0':
+    resolution: {integrity: sha512-Wt5XjdEj+N5yq3fY9NG07/nhKCj2s+9cAuU6vlvReI0ECj0bjGzd106y23xe2ftXUe6SecRg1/kuUeXr1r4PyA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@usehercules/olympus-server-linux-arm64@0.1.0':
-    resolution: {integrity: sha512-20AQrC/Ijm0dFoL/mawwIEonoM5OSQvOyOJiXI+DMLv5ktSN1hxLKMGpjyRRFxvRxbwnrVV81lnKJsTrag1s7A==}
+  '@usehercules/olympus-server-linux-arm64@0.2.0':
+    resolution: {integrity: sha512-wk+jrcf5OILx4T3qj8zylzqte5ze5u9moQD7pIGfxPesiaDz6qFyvNsHrHYdrvnnc78PLGQPk+jSAB2OVFU1zA==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@usehercules/olympus-server-linux-x64@0.1.0':
-    resolution: {integrity: sha512-iUqx3w0eOLagPGUG9Z786esIJ61wMGV0139xnc29/tmZtV7At1jnTnD1gjuXVcsxRFdU4WNamr5w1gN0cKtxXQ==}
+  '@usehercules/olympus-server-linux-x64@0.2.0':
+    resolution: {integrity: sha512-PNPuzzSrJefLzfGMLOuKAlYsd/blvpZrN6R11w8lr8kmYbmy3WX5a0nS8gcHzY1/O9chmvV5ZZZeU9Tyxd8U8g==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@usehercules/olympus-server@0.1.0':
-    resolution: {integrity: sha512-bvLTZTBBBSxkX4lRPXNZYr5lYsvYMN+Ba5yl1cCxiPg/4U/tdip4ZFcvQ3hfl6GmQOVSgt4GNVpZI3TXjwmXbw==}
+  '@usehercules/olympus-server@0.2.0':
+    resolution: {integrity: sha512-hGFdg1zRGvFbIf9gisGPsedHG9Ea2/0rzKkxur4reT5DrUWj4pyzzU/Uma34jmcq6Sr+lndF/CY3m03IP4mEUg==}
     hasBin: true
 
-  '@usehercules/olympus-values@0.1.0':
-    resolution: {integrity: sha512-GH+VCpewDomBRn99gP9CwNGNqALMwEnl9M6XV+VmJiQd1CnBEZzUXvo9YM1Y7w1oBgmvsCFjRBODjm4Vkxw6bw==}
+  '@usehercules/olympus-values@0.2.0':
+    resolution: {integrity: sha512-QSQflc6TQ3YBGFjV/ZgXnpfJaBTFAYG+Boq356h0gOlng0p34UDpdrHbTJBUat/AKiasKE/Ji8QV3uQcT+xfiw==}
     engines: {node: '>=24'}
 
-  '@usehercules/olympus@0.1.0':
-    resolution: {integrity: sha512-Ig6H6E3/NK745Yb4sxyjFbV4mVcS7QAghtBXNiHLGHn5XSCXSdZIMM6AmuaLUnzArRK9MiBfIRxGJOBHiyV7mw==}
+  '@usehercules/olympus@0.2.0':
+    resolution: {integrity: sha512-9m8pzMGCzd5yeLXIzmCcDfWr5XN/X8Fw/wiY7GarNi/r7KcuNGTWX0lQZfa/X7QB/03RRXjTiG/zn+AtrPZIVw==}
     engines: {node: '>=24'}
     peerDependencies:
       '@tanstack/react-query': '>=5'
@@ -3037,11 +2941,6 @@ packages:
 
   reselect@5.3.0:
     resolution: {integrity: sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg==}
-
-  rolldown@1.2.16:
-    resolution: {integrity: sha512-bWvlMpFKiTfDKfnK7FC2MPgPeWCf/Kpwsq49ApdW+FQaBZb6O6dZ4MAPbPUjp7hYQrw/RobqCzn64BRrQecGHw==}
-    engines: {node: ^20.19.0 || >=22.12.0}
-    hasBin: true
 
   rolldown@1.2.19:
     resolution: {integrity: sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==}
@@ -4596,79 +4495,40 @@ snapshots:
       react: 19.3.1
       react-redux: 9.3.1(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1)
 
-  '@rolldown/binding-android-arm-eabi@1.2.16':
-    optional: true
-
   '@rolldown/binding-android-arm-eabi@1.2.19':
-    optional: true
-
-  '@rolldown/binding-android-arm64@1.2.16':
     optional: true
 
   '@rolldown/binding-android-arm64@1.2.19':
     optional: true
 
-  '@rolldown/binding-darwin-arm64@1.2.16':
-    optional: true
-
   '@rolldown/binding-darwin-arm64@1.2.19':
-    optional: true
-
-  '@rolldown/binding-darwin-x64@1.2.16':
     optional: true
 
   '@rolldown/binding-darwin-x64@1.2.19':
     optional: true
 
-  '@rolldown/binding-freebsd-x64@1.2.16':
-    optional: true
-
   '@rolldown/binding-freebsd-x64@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-arm-gnueabihf@1.2.16':
     optional: true
 
   '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-arm64-gnu@1.2.16':
-    optional: true
-
   '@rolldown/binding-linux-arm64-gnu@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-arm64-musl@1.2.16':
     optional: true
 
   '@rolldown/binding-linux-arm64-musl@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-ppc64-gnu@1.2.16':
-    optional: true
-
   '@rolldown/binding-linux-ppc64-gnu@1.2.19':
-    optional: true
-
-  '@rolldown/binding-linux-s390x-gnu@1.2.16':
     optional: true
 
   '@rolldown/binding-linux-s390x-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-x64-gnu@1.2.16':
-    optional: true
-
   '@rolldown/binding-linux-x64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-x64-musl@1.2.16':
-    optional: true
-
   '@rolldown/binding-linux-x64-musl@1.2.19':
-    optional: true
-
-  '@rolldown/binding-openharmony-arm64@1.2.16':
     optional: true
 
   '@rolldown/binding-openharmony-arm64@1.2.19':
@@ -4681,13 +4541,7 @@ snapshots:
       '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
     optional: true
 
-  '@rolldown/binding-win32-arm64-msvc@1.2.16':
-    optional: true
-
   '@rolldown/binding-win32-arm64-msvc@1.2.19':
-    optional: true
-
-  '@rolldown/binding-win32-x64-msvc@1.2.16':
     optional: true
 
   '@rolldown/binding-win32-x64-msvc@1.2.19':
@@ -5053,38 +4907,38 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@usehercules/olympus-cli@0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.1.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
+  '@usehercules/olympus-cli@0.2.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(@usehercules/olympus-server@0.2.0)(react@19.3.1)(vitest@4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0)))':
     dependencies:
-      '@usehercules/olympus': 0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      '@usehercules/olympus-values': 0.1.0
-      rolldown: 1.2.16
+      '@usehercules/olympus': 0.2.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
+      '@usehercules/olympus-values': 0.2.0
+      rolldown: 1.2.19
     optionalDependencies:
-      '@usehercules/olympus-server': 0.1.0
+      '@usehercules/olympus-server': 0.2.0
       vitest: 4.1.12(@types/node@26.6.6)(jsdom@30.1.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.27.0)(jiti@2.7.0))
     transitivePeerDependencies:
       - '@tanstack/react-query'
       - react
 
-  '@usehercules/olympus-server-darwin-arm64@0.1.0':
+  '@usehercules/olympus-server-darwin-arm64@0.2.0':
     optional: true
 
-  '@usehercules/olympus-server-linux-arm64@0.1.0':
+  '@usehercules/olympus-server-linux-arm64@0.2.0':
     optional: true
 
-  '@usehercules/olympus-server-linux-x64@0.1.0':
+  '@usehercules/olympus-server-linux-x64@0.2.0':
     optional: true
 
-  '@usehercules/olympus-server@0.1.0':
+  '@usehercules/olympus-server@0.2.0':
     optionalDependencies:
-      '@usehercules/olympus-server-darwin-arm64': 0.1.0
-      '@usehercules/olympus-server-linux-arm64': 0.1.0
-      '@usehercules/olympus-server-linux-x64': 0.1.0
+      '@usehercules/olympus-server-darwin-arm64': 0.2.0
+      '@usehercules/olympus-server-linux-arm64': 0.2.0
+      '@usehercules/olympus-server-linux-x64': 0.2.0
 
-  '@usehercules/olympus-values@0.1.0': {}
+  '@usehercules/olympus-values@0.2.0': {}
 
-  '@usehercules/olympus@0.1.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+  '@usehercules/olympus@0.2.0(@tanstack/react-query@5.106.0(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@usehercules/olympus-values': 0.1.0
+      '@usehercules/olympus-values': 0.2.0
     optionalDependencies:
       '@tanstack/react-query': 5.106.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
@@ -5992,27 +5846,6 @@ snapshots:
   reselect@5.2.0: {}
 
   reselect@5.3.0: {}
-
-  rolldown@1.2.16:
-    dependencies:
-      '@oxc-project/types': 0.156.0
-      '@rolldown/pluginutils': 1.0.1
-    optionalDependencies:
-      '@rolldown/binding-android-arm-eabi': 1.2.16
-      '@rolldown/binding-android-arm64': 1.2.16
-      '@rolldown/binding-darwin-arm64': 1.2.16
-      '@rolldown/binding-darwin-x64': 1.2.16
-      '@rolldown/binding-freebsd-x64': 1.2.16
-      '@rolldown/binding-linux-arm-gnueabihf': 1.2.16
-      '@rolldown/binding-linux-arm64-gnu': 1.2.16
-      '@rolldown/binding-linux-arm64-musl': 1.2.16
-      '@rolldown/binding-linux-ppc64-gnu': 1.2.16
-      '@rolldown/binding-linux-s390x-gnu': 1.2.16
-      '@rolldown/binding-linux-x64-gnu': 1.2.16
-      '@rolldown/binding-linux-x64-musl': 1.2.16
-      '@rolldown/binding-openharmony-arm64': 1.2.16
-      '@rolldown/binding-win32-arm64-msvc': 1.2.16
-      '@rolldown/binding-win32-x64-msvc': 1.2.16
 
   rolldown@1.2.19:
     dependencies:
