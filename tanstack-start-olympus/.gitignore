@@ -38,6 +38,9 @@ tsconfig.tsbuildinfo
 # Cloudflare
 .wrangler
 
+# Olympus: the data of the local server that tests and `olympus dev` start
+/.olympus
+
 # Hercules sandbox placeholders
 /.bash_profile
 /.bashrc
