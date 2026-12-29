@@ -1,0 +1,117 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub's auto-merge for a Dependabot pull request that the
+# dependency gate finds safe. Nothing here merges: GitHub does, once the
+# branch's required checks and approvals pass. Anything the gate does not
+# clear gets the `needs-human-review` label and auto-merge turned off.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh pr merge --disable-auto
+      pull-requests: write # turn auto-merge off, label the pull request
+      issues: write # create the label the first time
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # Fail closed: a new push starts with auto-merge off, and only a gate
+      # that passes on this exact commit turns it back on.
+      - name: Turn off auto-merge until this commit passes
+        run: gh pr merge "$PR_NUMBER" --disable-auto || true
+
+      # The gate runs from the base branch and reads the pull request's files
+      # as data, so a change to the gate itself cannot clear its own pull
+      # request.
+      - name: Checkout the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Check the update
+        id: gate
+        run: |
+          node .github/scripts/dependency-gate.mjs \
+            --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      # Once anybody else pushes, a person reviews. That includes an agent
+      # fixing the pull request.
+      - name: Check that only Dependabot wrote it
+        id: authors
+        run: |
+          others=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/commits" --paginate \
+            --jq '.[] | select(.author.login != "dependabot[bot]" or .commit.verification.verified != true) | .sha')
+          if [ -n "$others" ]; then
+            echo "Commits not written and signed by Dependabot: $others" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "dependabot_only=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "dependabot_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Auto-merge on a branch with no required checks would merge at once.
+      - name: Check that the base branch requires status checks
+        id: protected
+        run: |
+          count=$(gh api "repos/$GH_REPO/rules/branches/$BASE_REF" \
+            --jq '[.[] | select(.type == "required_status_checks")] | length')
+          if [ "$count" -gt 0 ]; then
+            echo "required_checks=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$BASE_REF requires no status checks, so auto-merge stays off." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "required_checks=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # GitHub starts no workflow for a push made with GITHUB_TOKEN, and a
+      # merge counts as made by whoever turned auto-merge on. With
+      # GITHUB_TOKEN here, package-and-upload.yml would never run for these
+      # merges, so a GitHub App turns auto-merge on instead. Its ID and key
+      # are Dependabot secrets: a workflow that Dependabot starts reads no
+      # Actions secrets.
+      - name: Get a token for the merge app
+        id: app-token
+        if: steps.gate.outputs.eligible == 'true' && steps.authors.outputs.dependabot_only == 'true' && steps.protected.outputs.required_checks == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.DEPENDENCY_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPENDENCY_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Turn on auto-merge
+        if: steps.app-token.outcome == 'success'
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh pr edit "$PR_NUMBER" --remove-label needs-human-review || true
+          GH_TOKEN="$APP_TOKEN" gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
+
+      - name: Hand it to a person
+        if: always() && (failure() || steps.gate.outputs.eligible != 'true' || steps.authors.outputs.dependabot_only != 'true')
+        run: |
+          gh label create needs-human-review --color D93F0B \
+            --description "A dependency update the automation will not merge on its own" 2>/dev/null || true
+          gh pr edit "$PR_NUMBER" --add-label needs-human-review
