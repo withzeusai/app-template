@@ -154,6 +154,21 @@ test("keeps repository and build-only files out of every template", async () => 
   }
 });
 
+test("keeps the publisher trust policy in every template", async () => {
+  for (const template of templates) {
+    const workspace = await readFile(
+      path.join(outputRoot, template, "pnpm-workspace.yaml"),
+      "utf8",
+    );
+    assert.match(workspace, /^trustPolicy: no-downgrade$/m, template);
+    assert.doesNotMatch(
+      workspace,
+      /^trustPolicy(Exclude|IgnoreAfter):/m,
+      template,
+    );
+  }
+});
+
 test("allows required dependency builds in every template", async () => {
   const workspaces = Object.fromEntries(
     await Promise.all(

@@ -27,6 +27,18 @@ pnpm dev
 A change that applies to every template (a shared component, a dependency
 bump, an auth fix) can land in one pull request that edits each directory.
 
+### Dependency provenance
+
+Use pnpm 10.24 or newer when resolving packages. Each template sets
+[`trustPolicy: no-downgrade`](https://pnpm.io/10.x/settings#trustpolicy)
+without exceptions. If an earlier release had stronger publisher evidence,
+pnpm can reject a new dependency or update. Check the package's publishing
+history before choosing an alternative version.
+
+The templates do not pin pnpm. Versions before 10.21 ignore the setting.
+Starting with 10.24, pnpm ignores prereleases when checking a stable version.
+A frozen install can reuse the lockfile without running these resolver checks.
+
 ## CI
 
 `ci.yml` copies each template's tracked files out of the repository and runs

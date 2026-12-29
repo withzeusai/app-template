@@ -4,6 +4,7 @@ allowBuilds:
   workerd: true
 
 blockExoticSubdeps: true
+trustPolicy: no-downgrade
 
 minimumReleaseAge: 4320
 
