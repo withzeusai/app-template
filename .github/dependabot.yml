@@ -12,15 +12,17 @@ updates:
           - "*"
 
   - package-ecosystem: npm
-    directory: /
+    # Every template directory. Each one gets its own update pull requests.
+    directories:
+      - /react-spa
+      - /react-spa-olympus
+      - /tanstack-start
+      - /tanstack-start-olympus
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
-    # 7-day cooldown so freshly published versions sit out the typical window
-    # for npm supply-chain attacks before Dependabot proposes them. This is
-    # stricter than the 3-day `minimumReleaseAge` in pnpm-workspace.yaml,
-    # which governs ad-hoc installs. First-party `@usehercules/*` packages
-    # are excluded to mirror the pnpm `minimumReleaseAgeExclude` list.
+    # Match each template's seven-day pnpm release age for third-party
+    # packages. Both policies exclude first-party `@usehercules/*` packages.
     cooldown:
       default-days: 7
       semver-major-days: 7
@@ -42,3 +44,11 @@ updates:
           - "eslint*"
           - "@eslint/*"
           - "typescript-eslint"
+
+  - package-ecosystem: npm
+    # Playwright for the end-to-end test in ci.yml. Not part of any template.
+    directory: /.github/e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

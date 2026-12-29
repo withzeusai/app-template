@@ -1,0 +1,2 @@
+# The separate Playwright workspace skips releases under three days old.
+minimumReleaseAge: 4320
