@@ -5,7 +5,7 @@ export default schema(
     reports: table({
       orgId: t.id("iam.organizations"),
       author: t.id("auth.users"),
-      couldViewReports: t.boolean,
+      couldViewReports: t.boolean(),
     }).index("by_org", ["orgId"]),
   },
   {
