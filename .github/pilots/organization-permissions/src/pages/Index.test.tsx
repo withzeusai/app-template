@@ -34,7 +34,7 @@ const cedar = { _id: "cedar", name: "Cedar" };
 type Page = { items: (typeof atlas)[]; cursor: string | null };
 const pages = new Map<string | null, Page>();
 const loadingScopes = new Set<string>();
-const auth = { isLoading: false, isAuthenticated: true };
+const auth = { isLoading: false, isAuthenticated: true, signOutPending: false };
 const reportAccess = vi.fn(() => ({
   view: true,
   run: client.organization === "atlas",
@@ -62,6 +62,7 @@ beforeEach(() => {
   client.setOrganization(null);
   auth.isLoading = false;
   auth.isAuthenticated = true;
+  auth.signOutPending = false;
   profile.iss = "issuer";
   profile.sub = "sam";
   signin.mockClear();
@@ -515,6 +516,20 @@ it("opens hosted authentication for sign-in or sign-up before showing tenant con
   expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   expectNoDashboard();
   expectNoCreateForm();
+});
+
+it("offers sign-up only after a pending sign-out finishes", () => {
+  auth.isAuthenticated = false;
+  auth.signOutPending = true;
+  const { rerender } = render(<Index />);
+  expect(screen.getByRole("button", { name: /sign out/i })).toBeEnabled();
+  expect(
+    screen.queryByRole("button", { name: "Sign up" }),
+  ).not.toBeInTheDocument();
+
+  auth.signOutPending = false;
+  rerender(<Index />);
+  expect(screen.getByRole("button", { name: "Sign up" })).toBeEnabled();
 });
 
 it("opens hosted sign-up with a return path and hides it after sign-in", async () => {

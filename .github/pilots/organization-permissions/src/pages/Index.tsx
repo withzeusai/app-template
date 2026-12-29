@@ -331,12 +331,14 @@ function SignUpButton() {
 
 export default function Index() {
   const { isAuthenticated, isLoading } = useOlympusAuth();
-  const { user } = useAuth();
+  const { user, signOutPending } = useAuth();
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-8">
       <h1 className="text-3xl font-semibold">Organization access</h1>
       <SignInButton />
-      {!isLoading && !isAuthenticated && !user && <SignUpButton />}
+      {!isLoading && !isAuthenticated && !user && !signOutPending && (
+        <SignUpButton />
+      )}
       {isLoading ? (
         <p role="status">Checking account…</p>
       ) : (
