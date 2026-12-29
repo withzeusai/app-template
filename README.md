@@ -50,7 +50,7 @@ The `e2e-start-olympus` job does the same for `tanstack-start-olympus`
 against a local `olympus-server`, started from the template's own
 `@usehercules/olympus-server`
 (`node .github/e2e/run-start-olympus.mjs --app-dir <materialized tanstack-start-olympus>`).
-It puts the test user into the database's `iam.users` first, as Hercules does
+It puts the test user into the database's `auth.users` first, as Hercules does
 before it issues a token, and adds a backend function of its own
 (`.github/e2e/olympus-backend/`) beside the test routes
 (`.github/e2e/olympus-routes/`).

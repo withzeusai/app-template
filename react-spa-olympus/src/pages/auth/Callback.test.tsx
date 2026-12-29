@@ -197,7 +197,7 @@ describe("AuthCallback", () => {
 
     const options = vi.mocked(useAuthCallback).mock.lastCall?.[0];
     expect(options?.isBackendAuthenticated).toBe(true);
-    // Hercules puts the user into `iam.users` before it issues the token.
+    // Hercules puts the user into `auth.users` before it issues the token.
     expect(options?.onSync).toBeUndefined();
   });
 

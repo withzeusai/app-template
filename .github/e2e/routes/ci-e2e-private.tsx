@@ -3,6 +3,7 @@ import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { api } from "@/convex/_generated/api.js";
+import { SignInButton } from "@/components/ui/signin.tsx";
 import { useAuth } from "@/hooks/use-auth.ts";
 
 // The private page the app builder is taught to write: the loader fills the
@@ -19,15 +20,12 @@ export const Route = createFileRoute("/ci-e2e-private")({
 function PrivatePage() {
   const { user } = useAuth();
   if (!user) {
-    return (
-      <a href="/auth/sign-in" data-testid="sign-in">
-        Sign in
-      </a>
-    );
+    return <SignInButton data-testid="sign-in" />;
   }
   return (
     <Suspense fallback={<p>Loading</p>}>
       <CurrentUser />
+      <SignInButton data-testid="sign-out" />
     </Suspense>
   );
 }

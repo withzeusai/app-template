@@ -94,6 +94,66 @@ test("signing out signs the client out", async ({ page }) => {
   await signIn(page);
   await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
   await page.getByTestId("sign-out").click();
+  // Let the provider redirect finish before starting another navigation.
+  await expect(page).toHaveURL("/");
   await page.goto("/ci-e2e");
-  await expect(page.getByTestId("sign-in")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeEnabled();
+});
+
+test("a slow sign-in can finish after the retry button appears", async ({
+  page,
+}) => {
+  // Hold the code exchange until the callback offers a retry. The original
+  // attempt should still succeed without a second click or a second code.
+  await page.clock.install();
+  const exchange = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route("**/token", async (route) => {
+    if (route.request().method() === "POST") {
+      exchange.resolve();
+      await release.promise;
+    }
+    await route.continue();
+  });
+
+  await page.goto("/ci-e2e");
+  await page.getByTestId("sign-in").click();
+  try {
+    await exchange.promise;
+    // Advance past the SDK's 20-second retry threshold without slowing CI.
+    await page.clock.fastForward(21_000);
+    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  } finally {
+    release.resolve();
+  }
+
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+});
+
+test("sign-out can finish after a failed gate request and reload", async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route("**/_hercules/gate/callback/logout", (route) => {
+    requests.push(route.request().method());
+    return route.fulfill({ status: requests.length === 1 ? 503 : 204 });
+  });
+  await signIn(page);
+  await expect(page.getByTestId("current-user")).toHaveText(USER_EMAIL);
+  const button = page.getByRole("button", { name: "Sign out of your account" });
+  await button.click();
+  await expect(page.getByTestId("current-user")).toHaveCount(0);
+  await expect(page.getByText("Sign-out error", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(button).toBeEnabled();
+  await expect(page.getByTestId("current-user")).toHaveCount(0);
+  await button.click();
+  await expect(page).toHaveURL("/");
+  expect(requests).toEqual(["POST", "POST"]);
+  await page.goto("/ci-e2e");
+  await expect(
+    page.getByRole("button", { name: "Sign in to your account" }),
+  ).toBeEnabled();
 });

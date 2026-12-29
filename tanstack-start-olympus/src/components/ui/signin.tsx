@@ -37,8 +37,8 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
     },
     ref,
   ) => {
-    const { user, loading, signOut } = useAuth();
-    const isAuthenticated = user !== null;
+    const { user, loading, signOut, signOutPending } = useAuth();
+    const showSignOut = user !== null || signOutPending;
     const [pending, setPending] = useState(false);
 
     const handleClick = useCallback(
@@ -47,7 +47,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
 
         setPending(true);
         try {
-          if (isAuthenticated) {
+          if (showSignOut) {
             await signOut();
           } else {
             const { pathname, search, hash } = window.location;
@@ -64,25 +64,23 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
           setPending(false);
         }
       },
-      [isAuthenticated, signOut, onClick],
+      [showSignOut, signOut, onClick],
     );
 
     const isBusy = loading || pending;
     const isDisabled = disabled || isBusy;
-    const defaultLoadingText = isAuthenticated
-      ? "Signing Out..."
-      : "Signing In...";
+    const defaultLoadingText = showSignOut ? "Signing Out..." : "Signing In...";
     const currentLoadingText = loadingText || defaultLoadingText;
 
     const buttonText = isBusy
       ? currentLoadingText
-      : isAuthenticated
+      : showSignOut
         ? signOutText
         : signInText;
 
     const icon = isBusy ? (
       <Loader2 className="size-4 animate-spin" />
-    ) : isAuthenticated ? (
+    ) : showSignOut ? (
       <LogOut className="size-4" />
     ) : (
       <LogIn className="size-4" />
@@ -97,9 +95,7 @@ export const SignInButton = forwardRef<HTMLButtonElement, SignInButtonProps>(
         size={size}
         className={className}
         aria-label={
-          isAuthenticated
-            ? "Sign out of your account"
-            : "Sign in to your account"
+          showSignOut ? "Sign out of your account" : "Sign in to your account"
         }
         {...props}
       >
