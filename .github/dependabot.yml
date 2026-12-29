@@ -12,7 +12,12 @@ updates:
           - "*"
 
   - package-ecosystem: npm
-    directory: /
+    # Every template directory. Each one gets its own update pull requests.
+    directories:
+      - /react-spa
+      - /react-spa-olympus
+      - /tanstack-start
+      - /tanstack-start-olympus
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -42,3 +47,11 @@ updates:
           - "eslint*"
           - "@eslint/*"
           - "typescript-eslint"
+
+  - package-ecosystem: npm
+    # Playwright for the end-to-end test in ci.yml. Not part of any template.
+    directory: /.github/e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
